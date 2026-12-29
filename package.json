@@ -1,0 +1,10 @@
+{
+  "name": "naiying",
+  "private": true,
+  "version": "0.6.0",
+  "scripts": {
+    "build": "node tools/run.cjs build",
+    "test": "node tools/run.cjs test"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}
