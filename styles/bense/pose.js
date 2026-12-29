@@ -1,7 +1,6 @@
 const skins=[['原版奶蛙']],names=['眨眼','挥手','下蹲','连播'],dur=[1.4,2.6,2.4,6.4]
 let skin=0,act=3,t=0,run=true,mods=[0,0,0,0,0,0,0],last=0,joints=[]
-const pivots={torso:[160,205],head:[157,77],eyes:[143,34],palm:[138,149],farHand:[101,146],footL:[150,258],footR:[190,270]}
-const order=['legL','footL','legR','footR','far','torso','belly','head','eyes','lid','farHand','upper','fore','palm']
+const pivots={torso:[160,205],head:[157,77],eyes:[144,32],palm:[138,149],farHand:[101,146],footL:[150,258],footR:[190,270]}
 const transform=(x,y,r,sy,sx,sk)=>'translate('+x+' '+y+') rotate('+r+') skewX('+sk+') scale('+sx+' '+sy+')'
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x))
 // Timing in frames at 30 fps. Matching consecutive values hold a pose.
@@ -37,7 +36,6 @@ function track(time){
  }
  return {blink:clamp(blink+mods[0]/100),wave,q:clamp(q+mods[2]/100),bob,lean:lean+mods[3],nod,raise,depth}
 }
-function amount(t){return track(t).q}
 function lightAt(time){
  const {depth}=track(time),x=time/dur[act]*2*pi
  const on=$('lighting').checked&&!$('split').checked
@@ -53,26 +51,12 @@ function exportLight(copy){
  copy.querySelector('#'+id).append(el)
  })
 }
-const legs=[
- ['leftShape','M122 196 C122 213 125 225 130 234 C134 242 143 255 145 261 L155 261 C156 246 159 231 161 217 Q163 205 155 196Z',
- 'M132 213 C127 224 108 225 107 238 C106 249 140 252 145 261 L155 261 C152 249 143 248 136 241 Q167 239 166 218Z'],
- ['rightShape','M162 201 C163 219 167 231 173 244 C178 255 185 266 186 273 L195 273 C201 249 203 215 203 201 Q187 194 162 201Z',
- 'M170 221 C164 230 141 233 142 245 C143 255 178 259 186 273 L195 273 C194 258 190 257 177 243 Q198 235 202 218Z']]
-function shape(a,b,q){
- let nums=b.match(/[\d.]+/g),n=0
- return a.replace(/[\d.]+/g,x=>+(+x*(1-q)+nums[n++]*q).toFixed(2))
-}
-function updatePaths(t){light(t);$("canes").style.display=$("split").checked||!$("rods").checked?"none":"";$("landscape").style.display=$("land").checked?"":"none";for(let [id,a,b] of legs)$(id).setAttribute('d',shape(a,b,amount(t)))}
-function exportPaths(copy){exportLight(copy);
- for(let [id,a,b] of legs){
- let el=document.createElementNS(copy.namespaceURI,'animate')
- for(let [k,v] of Object.entries({attributeName:'d',dur:dur[act]/Number($('speed').value)+'s',repeatCount:'indefinite',values:Array.from({length:dur[act]*30+1},(_,i)=>shape(a,b,amount(i/30))).join(';')}))el.setAttribute(k,v)
- copy.querySelector('#'+id).append(el)
- }}
+function updatePaths(t){light(t);$("canes").style.display=$("split").checked||!$("rods").checked?"none":"";$("landscape").style.display=$("land").checked?"":"none";}
+function exportPaths(copy){exportLight(copy)}
 function rig(time){
  const {blink,wave,q,bob,lean,nod,raise}=track(time)
  const split=$('split').checked,zoom=split?1.28:1.83,dy=split?106:40
- let map={},off=split?{knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],lid:[-111,0],footL:[-76,73],footR:[62,70],legL:[-52,33],legR:[49,32],far:[-100,-26],farHand:[-162,2],belly:[-109,47]}:{}
+ let map={},off=split?{knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],lid:[-111,0],footL:[-76,73],footR:[62,70],thighL:[-52,33],thighR:[49,32],shinL:[-88,43],shinR:[83,44],farEye:[0,-42],far:[-100,-26],farHand:[-162,2],belly:[-109,47]}:{}
  const loc=([x,y])=>[450+(x-160)*zoom,dy+y*zoom]
  function put(id,p,r=0,sy=1,sx=1,sk=0){
  const [ox,oy]=off[id]||[0,0];map[id]=[...loc([p[0]+ox,p[1]+oy]),r,zoom*sy,zoom*sx,sk].map(v=>+v.toFixed(5))
@@ -81,10 +65,12 @@ function rig(time){
  const add=([x,y],[a,b])=>[x+a,y+b]
  const root=[160+q*7,205+q*25+raise],w=1+q*.045,h=1-.072*q
  const body=([x,y])=>move(add(root,[(x-160)*w,(y-205)*h]),root,lean)
+ constrainPelvis(root,body)
  put('torso',root,lean,h,w)
  const neck=body(pivots.head),tilt=mods[4]+nod
  put('head',neck,lean+tilt)
- const eye=move(add(neck,[-14,-43]),neck,lean+tilt)
+ const eye=move(add(neck,[-13,-45]),neck,lean+tilt)
+ put('farEye',move(add(neck,[-30,-43]),neck,lean+tilt),lean+tilt,Math.max(.01,1-blink))
  put('eyes',eye,lean+tilt,Math.max(.01,1-blink))
  put('lid',eye,lean+tilt,blink,blink)
  const swell=mods[6]/100+.068*q+.016*wave+.009*blink
@@ -97,13 +83,8 @@ function rig(time){
  const elbow=move(add(sh,[0,31]),sh,ar),wrist=move(add(elbow,[-45,17]),elbow,br)
  put('upper',sh,ar);put('fore',elbow,br);put('palm',wrist,br+wave*35+bob*17)
  joints=[[eye,neck,sh,elbow,wrist],[neck,back,hand],[neck,root]]
- for(const s of ['L','R']){
- let f=pivots['foot'+s],l=s==='L'
- put('leg'+s,[0,0]);put('foot'+s,f)
- joints.push([root,body([l?141:183,204]),[l?143-22*q:186-28*q,l?233+5*q:239+6*q],f])
- }
+ placeLegs(root,body,put,joints)
  put('knot',neck,lean)
- for(let s of ['L','R'])put('knee'+s,s==='L'?[143-22*q,233+5*q]:[186-28*q,239+6*q])
  joints=joints.map(row=>row.map(loc))
  return map
 }
@@ -125,6 +106,6 @@ function pose(time){
  return m
 }
 function bones(time){
- if($('split').checked)return Object.entries(pose(time)).filter(([key])=>!key.startsWith('stick')&&!key.startsWith('leg')).map(([,v])=>v).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')
+ if($('split').checked)return Object.entries(pose(time)).filter(([key])=>!key.startsWith('stick')).map(([,v])=>v).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')
  return joints.map(line=>'<polyline fill="none" points="'+line.join(' ')+'"/>'+line.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')).join('')
 }

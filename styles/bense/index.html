@@ -1,8 +1,8 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奶影·本色 · 动作调试</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奶影·本色 v0.7.1 · 动作调试</title>
 <style>
 *{box-sizing:border-box}body{background:#211615;color:#f2eee4;margin:auto;max-width:1230px;padding:24px;font:14px system-ui}header,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:0 0 20px;font-size:21px;font-weight:650}small,output,aside h3{font:13px monospace;color:#b9c1c4}header b{background:#f7b85b;color:#241b13;padding:4px 9px;border-radius:6px}button,select{color:inherit;background:#45302a;padding:10px 14px;font:inherit;border:1px solid #444b50;border-radius:7px;cursor:pointer}button:hover{border-color:#ebba77}button.active,.gold{background:#f4b75d;color:#27190c;border-color:#f4b75d}main{display:grid;grid-template-columns:1fr 305px;gap:16px}section,aside{background:#31221e;border-radius:14px;overflow:hidden;border:1px solid #393e41}svg{display:block;width:100%}aside{padding:18px}aside h3{margin:18px 0 10px}aside h3:first-child{margin-top:0}aside .line>*{flex:1;white-space:nowrap}label{display:block;margin:6px 0}input[type=range]{width:100%;margin:3px 0;accent-color:#f4b75d}input{accent-color:#f4b75d}footer{padding:15px}footer input{flex:1;min-width:80px}output{float:right}#exp{margin-left:auto}details{margin-top:14px;color:#ccc}textarea{width:100%;background:#101417;color:#ffc780;border:0;padding:10px;margin:10px 0}summary{cursor:pointer}@media(max-width:860px){main{grid-template-columns:1fr}body{padding:12px}header small{display:none}}
 </style>
-<header><b>影</b>奶影·本色 <small>SHADOW RIG　/　皮影戏　0.7</small><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<header><b>影</b>奶影·本色 <small>SHADOW RIG　/　皮影戏　v0.7.1</small><button id="exp" class="gold">导出动态 SVG ↓</button></header>
 <main><section><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660">
 <g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g>
 </svg>
@@ -13,10 +13,51 @@
 <details><summary>动作指令 · JSON</summary><textarea id="editor" rows="5"></textarea><button id="apply">载入指令</button> <span id="info"></span></details>
 <script>
 const $=id=>document.getElementById(id),pi=Math.PI,rad=pi/180,fps=30
+// Lengths are measured between the holes in each leather piece.
+const legs = [
+  {side:'L', hip:[141,196], thigh:33, shin:31},
+  {side:'R', hip:[183,196], thigh:39, shin:36}
+]
+
+// Keep the pelvis within reach even at the manual lean limits.
+function constrainPelvis(root, body) {
+  let slack=Infinity
+  for (const {side,hip,thigh,shin} of legs) {
+    const [x,y]=body(hip), [ax,ay]=pivots['foot'+side]
+    slack=Math.min(slack, y-ay+Math.sqrt((thigh+shin)**2-(ax-x)**2))
+  }
+  // Ease into full extension to avoid snapping the knees straight.
+  if (slack<1) root[1]+=Math.exp(slack-1)-slack
+}
+
+function placeLegs(root,body,put,joints) {
+  const angle=(a,b)=>Math.atan2(a[0]-b[0],b[1]-a[1])/rad
+  for (const {side,hip,thigh,shin} of legs) {
+    const a=body(hip), b=pivots['foot'+side]
+    const dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)
+    const along=(d*d+thigh*thigh-shin*shin)/(2*d)
+    const bend=Math.sqrt(Math.max(0,thigh*thigh-along*along))
+    // Both knees point towards screen left.
+    const k=[a[0]+(dx*along-dy*bend)/d,a[1]+(dy*along+dx*bend)/d]
+    put('thigh'+side,a,angle(a,k))
+    put('shin'+side,k,angle(k,b))
+    put('knee'+side,k)
+    put('foot'+side,b)
+    joints.push([root,a,k,b])
+  }
+}
+
+function legPieces(part,far,near) {
+  return legs.map(({side,thigh:u,shin:v})=>{
+    const fill=side==='L'?far:near
+    return part('shin'+side,`<path fill="${fill}" d="M-10 0 A10 10 0 0 1 10 0 Q10 13 5 ${v} a5 5 0 0 1 -10 0 Q-10 12 -10 0Z"/>`)+
+      part('thigh'+side,`<path fill="${fill}" d="M-16 0 A16 16 0 0 1 16 0 Q16 14 11 ${u} a11 11 0 0 1 -22 0 Q-16 15 -16 0Z"/>`)
+  }).join('')
+}
+
 const skins=[['原版奶蛙']],names=['眨眼','挥手','下蹲','连播'],dur=[1.4,2.6,2.4,6.4]
 let skin=0,act=3,t=0,run=true,mods=[0,0,0,0,0,0,0],last=0,joints=[]
-const pivots={torso:[160,205],head:[157,77],eyes:[143,34],palm:[138,149],farHand:[101,146],footL:[150,258],footR:[190,270]}
-const order=['legL','footL','legR','footR','far','torso','belly','head','eyes','lid','farHand','upper','fore','palm']
+const pivots={torso:[160,205],head:[157,77],eyes:[144,32],palm:[138,149],farHand:[101,146],footL:[150,258],footR:[190,270]}
 const transform=(x,y,r,sy,sx,sk)=>'translate('+x+' '+y+') rotate('+r+') skewX('+sk+') scale('+sx+' '+sy+')'
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x))
 // Timing in frames at 30 fps. Matching consecutive values hold a pose.
@@ -52,7 +93,6 @@ function track(time){
  }
  return {blink:clamp(blink+mods[0]/100),wave,q:clamp(q+mods[2]/100),bob,lean:lean+mods[3],nod,raise,depth}
 }
-function amount(t){return track(t).q}
 function lightAt(time){
  const {depth}=track(time),x=time/dur[act]*2*pi
  const on=$('lighting').checked&&!$('split').checked
@@ -68,26 +108,12 @@ function exportLight(copy){
  copy.querySelector('#'+id).append(el)
  })
 }
-const legs=[
- ['leftShape','M122 196 C122 213 125 225 130 234 C134 242 143 255 145 261 L155 261 C156 246 159 231 161 217 Q163 205 155 196Z',
- 'M132 213 C127 224 108 225 107 238 C106 249 140 252 145 261 L155 261 C152 249 143 248 136 241 Q167 239 166 218Z'],
- ['rightShape','M162 201 C163 219 167 231 173 244 C178 255 185 266 186 273 L195 273 C201 249 203 215 203 201 Q187 194 162 201Z',
- 'M170 221 C164 230 141 233 142 245 C143 255 178 259 186 273 L195 273 C194 258 190 257 177 243 Q198 235 202 218Z']]
-function shape(a,b,q){
- let nums=b.match(/[\d.]+/g),n=0
- return a.replace(/[\d.]+/g,x=>+(+x*(1-q)+nums[n++]*q).toFixed(2))
-}
-function updatePaths(t){light(t);$("canes").style.display=$("split").checked||!$("rods").checked?"none":"";$("landscape").style.display=$("land").checked?"":"none";for(let [id,a,b] of legs)$(id).setAttribute('d',shape(a,b,amount(t)))}
-function exportPaths(copy){exportLight(copy);
- for(let [id,a,b] of legs){
- let el=document.createElementNS(copy.namespaceURI,'animate')
- for(let [k,v] of Object.entries({attributeName:'d',dur:dur[act]/Number($('speed').value)+'s',repeatCount:'indefinite',values:Array.from({length:dur[act]*30+1},(_,i)=>shape(a,b,amount(i/30))).join(';')}))el.setAttribute(k,v)
- copy.querySelector('#'+id).append(el)
- }}
+function updatePaths(t){light(t);$("canes").style.display=$("split").checked||!$("rods").checked?"none":"";$("landscape").style.display=$("land").checked?"":"none";}
+function exportPaths(copy){exportLight(copy)}
 function rig(time){
  const {blink,wave,q,bob,lean,nod,raise}=track(time)
  const split=$('split').checked,zoom=split?1.28:1.83,dy=split?106:40
- let map={},off=split?{knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],lid:[-111,0],footL:[-76,73],footR:[62,70],legL:[-52,33],legR:[49,32],far:[-100,-26],farHand:[-162,2],belly:[-109,47]}:{}
+ let map={},off=split?{knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],lid:[-111,0],footL:[-76,73],footR:[62,70],thighL:[-52,33],thighR:[49,32],shinL:[-88,43],shinR:[83,44],farEye:[0,-42],far:[-100,-26],farHand:[-162,2],belly:[-109,47]}:{}
  const loc=([x,y])=>[450+(x-160)*zoom,dy+y*zoom]
  function put(id,p,r=0,sy=1,sx=1,sk=0){
  const [ox,oy]=off[id]||[0,0];map[id]=[...loc([p[0]+ox,p[1]+oy]),r,zoom*sy,zoom*sx,sk].map(v=>+v.toFixed(5))
@@ -96,10 +122,12 @@ function rig(time){
  const add=([x,y],[a,b])=>[x+a,y+b]
  const root=[160+q*7,205+q*25+raise],w=1+q*.045,h=1-.072*q
  const body=([x,y])=>move(add(root,[(x-160)*w,(y-205)*h]),root,lean)
+ constrainPelvis(root,body)
  put('torso',root,lean,h,w)
  const neck=body(pivots.head),tilt=mods[4]+nod
  put('head',neck,lean+tilt)
- const eye=move(add(neck,[-14,-43]),neck,lean+tilt)
+ const eye=move(add(neck,[-13,-45]),neck,lean+tilt)
+ put('farEye',move(add(neck,[-30,-43]),neck,lean+tilt),lean+tilt,Math.max(.01,1-blink))
  put('eyes',eye,lean+tilt,Math.max(.01,1-blink))
  put('lid',eye,lean+tilt,blink,blink)
  const swell=mods[6]/100+.068*q+.016*wave+.009*blink
@@ -112,13 +140,8 @@ function rig(time){
  const elbow=move(add(sh,[0,31]),sh,ar),wrist=move(add(elbow,[-45,17]),elbow,br)
  put('upper',sh,ar);put('fore',elbow,br);put('palm',wrist,br+wave*35+bob*17)
  joints=[[eye,neck,sh,elbow,wrist],[neck,back,hand],[neck,root]]
- for(const s of ['L','R']){
- let f=pivots['foot'+s],l=s==='L'
- put('leg'+s,[0,0]);put('foot'+s,f)
- joints.push([root,body([l?141:183,204]),[l?143-22*q:186-28*q,l?233+5*q:239+6*q],f])
- }
+ placeLegs(root,body,put,joints)
  put('knot',neck,lean)
- for(let s of ['L','R'])put('knee'+s,s==='L'?[143-22*q,233+5*q]:[186-28*q,239+6*q])
  joints=joints.map(row=>row.map(loc))
  return map
 }
@@ -140,7 +163,7 @@ function pose(time){
  return m
 }
 function bones(time){
- if($('split').checked)return Object.entries(pose(time)).filter(([key])=>!key.startsWith('stick')&&!key.startsWith('leg')).map(([,v])=>v).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')
+ if($('split').checked)return Object.entries(pose(time)).filter(([key])=>!key.startsWith('stick')).map(([,v])=>v).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')
  return joints.map(line=>'<polyline fill="none" points="'+line.join(' ')+'"/>'+line.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')).join('')
 }
 
@@ -232,14 +255,15 @@ function build(){
  </pattern>
  <g id="hub" stroke-width=".7"><circle r="3.45" fill="#52280d"/><circle r="2.35" stroke="none" fill="#f8ce72"/><circle r="1.15" fill="#251308"/></g>
  </defs>
- ${part('legL','<path id="leftShape" fill="url(#ochre)"/>')}${part('legR','<path id="rightShape" fill="url(#gold)"/>')}
+ ${legPieces(part,'url(#ochre)','url(#gold)')}
  ${part('footL',foot)}${part('footR',at(0,0,1.04,foot,-7))}
  ${part('kneeL',pin(.58))}${part('kneeR',pin(.61))}
  ${part('far',hide('M10 -5Q-19 -2 -37 39Q-38 52 -23 49Q0 14 15 15Z','ochre'))}
  ${part('torso',hide('M-25 -139Q-27 -121 -44 -95C-63 -67 -70 -10 -26 7Q22 24 49 -2C78 -31 58 -85 28 -139Z'))}
  ${part('belly',hide('M-33 27C-46 11 -43 -18 -25 -46Q-15 -61 4 -46C24 -31 53 -4 35 11Q22 23 -19 29Q-29 30 -33 27Z','ivory',.8))}
- ${part('head',hide('M-24 2Q-19 -18 -32 -24Q-40 -29 -32 -42Q-25 -63 -3 -62C23 -62 22 -33 37 -4Q12 9 -24 2Z')+'<path d="M-35 -29Q-28 -28 -20 -29M-32 -38l1 -3" stroke="#211107" stroke-width="1.7" fill="none"/>')}
- ${part('eyes','<ellipse rx="9" ry="9.7" fill="#64b957" stroke="#38311a" stroke-width="1.15"/><ellipse cx="-1.5" rx="4.85" ry="6.1" fill="#000000" stroke="none"/>')}
+ ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#92b451" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>')}
+ ${part('head',hide('M-29 3C-23 -11 -28 -20 -35 -28Q-37 -30 -36 -34L-31 -48C-27 -58 -17 -64 -5 -63C14 -63 24 -49 29 -33L38 -4Q8 10 -29 3Z')+'<path d="M-36 -31Q-31 -32.6 -20 -31Q-27 -30.5 -35 -29.8Z" fill="#100b05" stroke="none"/>')}
+ ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#92b451" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>')}
  ${part('lid','<path d="M-8 0Q0 4 8 -1" fill="none" stroke-width="1.85"/>')}
  ${part('knot',pin(1.06))}
  ${part('farHand',at(0,0,.77,hand,-64))}
@@ -289,8 +313,8 @@ $('knobs').innerHTML=['闭眼程度','抬臂角度','下蹲深度','身体前倾
 function sliders(){mods.forEach((v,i)=>{$('v'+i).textContent=v;$('m'+i).value=v});sync()}
 mods.forEach((_,i)=>$('m'+i).oninput=e=>{pause(true);mods[i]=+e.target.value;sliders()})
 $('reset').onclick=()=>{mods.fill(0);t=0;pause(true);sliders()}
-$('save').onclick=()=>download('pose.svg',new XMLSerializer().serializeToString($('stage')))
-$('exp').onclick=()=>download(skins[skin][0]+names[act]+'.svg',encode())
+$('save').onclick=()=>download('奶影·本色-v0.7.1-定格.svg',new XMLSerializer().serializeToString($('stage')))
+$('exp').onclick=()=>download('奶影·本色-v0.7.1-'+names[act]+'.svg',encode())
 $('apply').onclick=()=>{try{
  let o=JSON.parse($('editor').value),a=names.indexOf(o.action),s=skins.findIndex(x=>x[0]===o.skin),m=o.offsets??[0,0,0,0,0,0,0]
  if(Array.isArray(m)&&m.length===4)m.push(0,0,0);if(a<0||s<0||![1,.5,.25].includes(o.speed??1)||!Array.isArray(m)||m.length!==7||!m.every((x,i)=>Number.isFinite(x)&&x>=limits[i][0]&&x<=limits[i][1]))throw Error('检查形象名、动作、速度和七项微调值')

@@ -1,7 +1,6 @@
 {
   "name": "naiying",
   "private": true,
-  "version": "0.7.0",
   "scripts": {
     "build": "node tools/run.cjs build",
     "test": "node tools/run.cjs test"

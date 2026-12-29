@@ -16,14 +16,15 @@ function build(){
  </pattern>
  <g id="hub" stroke-width=".7"><circle r="3.45" fill="#52280d"/><circle r="2.35" stroke="none" fill="#f8ce72"/><circle r="1.15" fill="#251308"/></g>
  </defs>
- ${part('legL','<path id="leftShape" fill="url(#ochre)"/>')}${part('legR','<path id="rightShape" fill="url(#gold)"/>')}
+ ${legPieces(part,'url(#ochre)','url(#gold)')}
  ${part('footL',foot)}${part('footR',at(0,0,1.04,foot,-7))}
  ${part('kneeL',pin(.58))}${part('kneeR',pin(.61))}
  ${part('far',hide('M10 -5Q-19 -2 -37 39Q-38 52 -23 49Q0 14 15 15Z','ochre'))}
  ${part('torso',hide('M-25 -139Q-27 -121 -44 -95C-63 -67 -70 -10 -26 7Q22 24 49 -2C78 -31 58 -85 28 -139Z'))}
  ${part('belly',hide('M-33 27C-46 11 -43 -18 -25 -46Q-15 -61 4 -46C24 -31 53 -4 35 11Q22 23 -19 29Q-29 30 -33 27Z','ivory',.8))}
- ${part('head',hide('M-24 2Q-19 -18 -32 -24Q-40 -29 -32 -42Q-25 -63 -3 -62C23 -62 22 -33 37 -4Q12 9 -24 2Z')+'<path d="M-35 -29Q-28 -28 -20 -29M-32 -38l1 -3" stroke="#211107" stroke-width="1.7" fill="none"/>')}
- ${part('eyes','<ellipse rx="9" ry="9.7" fill="#64b957" stroke="#38311a" stroke-width="1.15"/><ellipse cx="-1.5" rx="4.85" ry="6.1" fill="#000000" stroke="none"/>')}
+ ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#92b451" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>')}
+ ${part('head',hide('M-29 3C-23 -11 -28 -20 -35 -28Q-37 -30 -36 -34L-31 -48C-27 -58 -17 -64 -5 -63C14 -63 24 -49 29 -33L38 -4Q8 10 -29 3Z')+'<path d="M-36 -31Q-31 -32.6 -20 -31Q-27 -30.5 -35 -29.8Z" fill="#100b05" stroke="none"/>')}
+ ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#92b451" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>')}
  ${part('lid','<path d="M-8 0Q0 4 8 -1" fill="none" stroke-width="1.85"/>')}
  ${part('knot',pin(1.06))}
  ${part('farHand',at(0,0,.77,hand,-64))}

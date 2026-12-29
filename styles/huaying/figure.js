@@ -23,7 +23,7 @@ function build(){
  ${cut('cheek',at(7,-34,.7,snow)+repeat(5,i=>at(i*3-3,-54+i*2,.22,leaf,-50)))}
  </defs>
  ${part('ribbon',`<path mask="url(#tail)" fill="url(#red)" d="M-8 -5C21 -11 36 19 79 -4L66 7L85 9Q43 22 -8 10Z"/><path fill="#007269" d="M-4 4Q24 28 56 21Q30 36 13 21L-4 17Z"/>`)}
- ${part('legL','<path id="leftShape" fill="#883110"/>')}${part('legR','<path id="rightShape" fill="url(#amber)"/>')}
+ ${legPieces(part,'#883110','url(#amber)')}
  ${part('footL',boot)}${part('footR',at(0,0,1.05,boot,-8))}
  ${part('kneeL',pin(0,0,.84))}${part('kneeR',pin(0,0,1))}
  ${part('far',`<path fill="url(#red)" d="M10 -5Q-17 -7 -36 37L-21 47Q0 17 15 15Z"/>${imprint(-16,17,.71)}${pin(-15,18,.87)}<path fill="#e59924" d="M-34 27L-15 38L-22 48L-40 39Z"/>`)}
@@ -35,11 +35,11 @@ function build(){
  ${part('belly',`<path fill="#ffe082" mask="url(#apron)" d="M-33 29Q-51 1 -30 -38Q-22 -54 -10 -55Q19 -47 42 -9Q52 24 -33 29Z"/>
  <path fill="none" stroke="#901e0e" stroke-width="1.1" d="M-33 21Q-43 -16 -18 -44Q10 -40 35 -7Q43 17 -33 21Z"/>
  <circle cy="-6" r="14" fill="#b42c14"/>${imprint(0,-6,1.2)}<circle cy="-6" r="3.7" fill="#106962"/>`)}
- ${part('head',`<path mask="url(#cheek)" fill="url(#amber)" d="M-25 4Q-16 -17 -33 -25L-36 -30Q-30 -64 -3 -62C22 -62 21 -32 37 -3L-8 9Z"/>
- <path fill="#421811" d="M-35 -29L-20 -29Q-27 -26 -35 -29Z" stroke-width=".9"/><path stroke-width="1.2" d="M-31 -37L-30 -41M-9 -24Q0 -13 17 -21" fill="none"/>
+ ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#40965e" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>')}
+ ${part('head',`<path mask="url(#cheek)" fill="url(#amber)" d="M-29 3C-23 -11 -28 -20 -35 -28Q-37 -30 -36 -34L-31 -48C-27 -58 -17 -64 -5 -63C14 -63 24 -49 29 -33L38 -4Q8 10 -29 3Z"/>
  <path d="M13 -40Q29 -20 6 -13Q20 -12 24 -22" fill="#bf2b0f" stroke-width="1.1"/>
- <path d="M-25 -1Q-6 5 34 -12L38 -3Q1 13 -30 8Z" fill="#115550"/>`)}
- ${part('eyes','<ellipse rx="9.6" ry="10" fill="#ffe688"/><ellipse rx="7.6" ry="8" fill="#2c9968" stroke-width="1"/><ellipse cx="-1.2" rx="4.6" ry="6.1" fill="#140e0c" stroke="none"/><circle cx="-3" cy="-6" r="1.6" fill="#fffdeb" stroke="none"/>')}
+ <path d="M-25 -1Q-6 5 34 -12L38 -3Q1 13 -30 8Z" fill="#115550"/>`+'<path d="M-36 -31Q-31 -32.6 -20 -31Q-27 -30.5 -35 -29.8Z" fill="#100b05" stroke="none"/>')}
+ ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#40965e" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>')}
  ${part('lid','<path d="M-9 0Q0 5 9 -1" fill="none" stroke-width="2.3"/>')}
  ${part('knot',pin(0,0,.88))}
  ${part('farHand',at(0,0,.74,hand,-64))}

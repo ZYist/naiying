@@ -17,4 +17,32 @@ let svg=fs.readFileSync(file+'.svg','utf8')
 assert(await p.evaluate(s=>!new DOMParser().parseFromString(s,'image/svg+xml').querySelector('parsererror'),svg))
 }
 console.log('controls + SVG OK')
+await p.goto("about:blank")
+await p.setContent('<style>svg{width:900px}</style>'+fs.readFileSync('all.svg','utf8'))
+const error=await p.evaluate(()=>{
+ const svg=document.querySelector('svg')
+ svg.pauseAnimations()
+ const matrix=id=>document.getElementById(id).getCTM()
+ const origin=(m,y=0)=>new DOMPoint(0,y).matrixTransform(m)
+ const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ let worst=0
+ const feet={}
+ for(let i=0;i<192;i++){
+   svg.setCurrentTime(i/30)
+   for(const [side,u,v] of [['L',33,31],['R',39,36]]){
+     const [a,b,k,f]=['thigh','shin','knee','foot'].map(id=>matrix(id+side))
+     if(!i) feet[side]=f
+     for(const m of [a,b,k,f]){
+       worst=Math.max(worst,Math.abs(Math.hypot(m.a,m.b)-1.83),
+         Math.abs(Math.hypot(m.c,m.d)-1.83),Math.abs(m.a*m.c+m.b*m.d))
+     }
+     worst=Math.max(worst,gap(origin(a,u),origin(k)),gap(origin(b),origin(k)),
+       gap(origin(b,v),origin(f)),gap(origin(f),origin(feet[side])),
+       gap(origin(f,20),origin(feet[side],20)))
+   }
+ }
+ return worst
+})
+console.log('192 frames, maximum leg or foot deviation',error)
+assert(error<.001)
 }finally{await b.close()}})()

@@ -1,8 +1,8 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奶影·花影 · 动作调试</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奶影·花影 v{{version}} · 动作调试</title>
 <style>
 *{box-sizing:border-box}body{background:#211615;color:#f2eee4;margin:auto;max-width:1230px;padding:24px;font:14px system-ui}header,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:0 0 20px;font-size:21px;font-weight:650}small,output,aside h3{font:13px monospace;color:#b9c1c4}header b{background:#f7b85b;color:#241b13;padding:4px 9px;border-radius:6px}button,select{color:inherit;background:#45302a;padding:10px 14px;font:inherit;border:1px solid #444b50;border-radius:7px;cursor:pointer}button:hover{border-color:#ebba77}button.active,.gold{background:#f4b75d;color:#27190c;border-color:#f4b75d}main{display:grid;grid-template-columns:1fr 305px;gap:16px}section,aside{background:#31221e;border-radius:14px;overflow:hidden;border:1px solid #393e41}svg{display:block;width:100%}aside{padding:18px}aside h3{margin:18px 0 10px}aside h3:first-child{margin-top:0}aside .line>*{flex:1;white-space:nowrap}label{display:block;margin:6px 0}input[type=range]{width:100%;margin:3px 0;accent-color:#f4b75d}input{accent-color:#f4b75d}footer{padding:15px}footer input{flex:1;min-width:80px}output{float:right}#exp{margin-left:auto}details{margin-top:14px;color:#ccc}textarea{width:100%;background:#101417;color:#ffc780;border:0;padding:10px;margin:10px 0}summary{cursor:pointer}@media(max-width:860px){main{grid-template-columns:1fr}body{padding:12px}header small{display:none}}
 </style>
-<header><b>影</b>奶影·花影 <small>SHADOW RIG　/　皮影戏　0.6</small><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<header><b>影</b>奶影·花影 <small>SHADOW RIG　/　皮影戏　v{{version}}</small><button id="exp" class="gold">导出动态 SVG ↓</button></header>
 <main><section><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660">
 <g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g>
 </svg>
@@ -47,8 +47,8 @@ $('knobs').innerHTML=['闭眼程度','抬臂角度','下蹲深度','身体前倾
 function sliders(){mods.forEach((v,i)=>{$('v'+i).textContent=v;$('m'+i).value=v});sync()}
 mods.forEach((_,i)=>$('m'+i).oninput=e=>{pause(true);mods[i]=+e.target.value;sliders()})
 $('reset').onclick=()=>{mods.fill(0);t=0;pause(true);sliders()}
-$('save').onclick=()=>download('pose.svg',new XMLSerializer().serializeToString($('stage')))
-$('exp').onclick=()=>download(skins[skin][0]+names[act]+'.svg',encode())
+$('save').onclick=()=>download('奶影·花影-v{{version}}-定格.svg',new XMLSerializer().serializeToString($('stage')))
+$('exp').onclick=()=>download('奶影·花影-v{{version}}-'+names[act]+'.svg',encode())
 $('apply').onclick=()=>{try{
  let o=JSON.parse($('editor').value),a=names.indexOf(o.action),s=skins.findIndex(x=>x[0]===o.skin),m=o.offsets??[0,0,0,0,0,0,0]
  if(Array.isArray(m)&&m.length===4)m.push(0,0,0);if(a<0||s<0||![1,.5,.25].includes(o.speed??1)||!Array.isArray(m)||m.length!==7||!m.every((x,i)=>Number.isFinite(x)&&x>=limits[i][0]&&x<=limits[i][1]))throw Error('检查形象名、动作、速度和七项微调值')
