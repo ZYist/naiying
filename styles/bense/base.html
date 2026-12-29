@@ -43,7 +43,7 @@ function pause(b){run=!b;$('play').textContent=b?'播放':'暂停'}
 for(let [id,items] of [['skins',skins.map(s=>s[0])],['actions',names]])items.forEach((name,i)=>{
  let b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(id==='skins'){skin=i;build()}else{act=i;t=0;pause(false)}sync()};$(id).append(b)})
 const limits=[[0,100],[-15,18],[0,100],[-8,8],[-14,14],[-32,22],[-12,12]]
-$('knobs').innerHTML=['闭眼程度','抬臂角度','下蹲深度','身体前倾','头部点动','远臂摆动','腹部伸缩'].map((name,i)=>`<label>${name}<output id="v${i}">0</output><input type="range" id="m${i}" min="${limits[i][0]}" max="${limits[i][1]}" value="0"></label>`).join('')
+$('knobs').innerHTML=['闭眼程度','抬臂角度','下蹲深度','身体前倾','头部点动','远臂摆动','腹片转角（°）'].map((name,i)=>`<label>${name}<output id="v${i}">0</output><input type="range" id="m${i}" min="${limits[i][0]}" max="${limits[i][1]}" value="0"></label>`).join('')
 function sliders(){mods.forEach((v,i)=>{$('v'+i).textContent=v;$('m'+i).value=v});sync()}
 mods.forEach((_,i)=>$('m'+i).oninput=e=>{pause(true);mods[i]=+e.target.value;sliders()})
 $('reset').onclick=()=>{mods.fill(0);t=0;pause(true);sliders()}

@@ -1,8 +1,8 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奶影·本色 v0.7.1 · 动作调试</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奶影·本色 v0.7.2 · 动作调试</title>
 <style>
 *{box-sizing:border-box}body{background:#211615;color:#f2eee4;margin:auto;max-width:1230px;padding:24px;font:14px system-ui}header,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:0 0 20px;font-size:21px;font-weight:650}small,output,aside h3{font:13px monospace;color:#b9c1c4}header b{background:#f7b85b;color:#241b13;padding:4px 9px;border-radius:6px}button,select{color:inherit;background:#45302a;padding:10px 14px;font:inherit;border:1px solid #444b50;border-radius:7px;cursor:pointer}button:hover{border-color:#ebba77}button.active,.gold{background:#f4b75d;color:#27190c;border-color:#f4b75d}main{display:grid;grid-template-columns:1fr 305px;gap:16px}section,aside{background:#31221e;border-radius:14px;overflow:hidden;border:1px solid #393e41}svg{display:block;width:100%}aside{padding:18px}aside h3{margin:18px 0 10px}aside h3:first-child{margin-top:0}aside .line>*{flex:1;white-space:nowrap}label{display:block;margin:6px 0}input[type=range]{width:100%;margin:3px 0;accent-color:#f4b75d}input{accent-color:#f4b75d}footer{padding:15px}footer input{flex:1;min-width:80px}output{float:right}#exp{margin-left:auto}details{margin-top:14px;color:#ccc}textarea{width:100%;background:#101417;color:#ffc780;border:0;padding:10px;margin:10px 0}summary{cursor:pointer}@media(max-width:860px){main{grid-template-columns:1fr}body{padding:12px}header small{display:none}}
 </style>
-<header><b>影</b>奶影·本色 <small>SHADOW RIG　/　皮影戏　v0.7.1</small><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<header><b>影</b>奶影·本色 <small>SHADOW RIG　/　皮影戏　v0.7.2</small><button id="exp" class="gold">导出动态 SVG ↓</button></header>
 <main><section><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660">
 <g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g>
 </svg>
@@ -53,6 +53,63 @@ function legPieces(part,far,near) {
     return part('shin'+side,`<path fill="${fill}" d="M-10 0 A10 10 0 0 1 10 0 Q10 13 5 ${v} a5 5 0 0 1 -10 0 Q-10 12 -10 0Z"/>`)+
       part('thigh'+side,`<path fill="${fill}" d="M-16 0 A16 16 0 0 1 16 0 Q16 14 11 ${u} a11 11 0 0 1 -22 0 Q-16 15 -16 0Z"/>`)
   }).join('')
+}
+
+// All puppet pieces have exactly one rotation and a fixed drawing scale.
+function assemble({blink,wave,q,bob,lean,nod,raise=0},folk){
+ const split=$('split').checked,zoom=split?1.28:1.83,dy=split?106:40
+ const off=split?{knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],footL:[-76,73],footR:[62,70],thighL:[-52,33],thighR:[49,32],shinL:[-88,43],shinR:[83,44],farEye:[0,-42],far:[-100,-26],farHand:[-162,2],belly:[-109,47],chest:[44,-26]}:{}
+ const map={}
+ const loc=([x,y])=>[450+(x-160)*zoom,dy+y*zoom]
+ const add=([x,y],[a,b])=>[x+a,y+b]
+ function turn(origin,[x,y],angle){
+   const c=Math.cos(rad*angle),s=Math.sin(rad*angle)
+   return add(origin,[x*c-y*s,x*s+y*c])
+ }
+ function put(id,p,r=0){
+   map[id]=[...loc(add(p,off[id]||[0,0])),r,zoom,zoom,0].map(v=>+v.toFixed(5))
+ }
+ const root=[160+q*10,205+q*28+raise]
+ const pelvis=([x,y])=>turn(root,[x-160,y-205],lean)
+ constrainPelvis(root,pelvis)
+ put('torso',root,lean)
+ const waist=pelvis([160,150])
+ const pitch=lean-10*q+3*wave-1.5*blink+bob*.65
+ const chest=([x,y])=>turn(waist,[x-160,y-150],pitch)
+ put('chest',chest([160,205]),pitch)
+ const apron=pelvis([144,150])
+ put('belly',apron,lean+mods[6]+6*q-2*wave+blink)
+ const neck=chest(pivots.head),head=pitch+mods[4]+nod+5*q
+ put('head',neck,head)
+ put('knot',neck,pitch)
+ if(folk)put('ribbon',chest([189,77]),pitch-6*wave+4*bob+13*q)
+ const eye=turn(neck,[-13,-45],head)
+ put('eyes',eye,head)
+ put('farEye',turn(neck,[-30,-43],head),head)
+ // Hinged shutters live inside the eye sockets in local coordinates.
+ for(const id of ['lid','farLid'])map[id]=[-20,0,-72*(1-blink),1,1,0]
+ const back=chest([131,100]),swing=mods[5]+pitch+wave*7+q*10+bob*1.8
+ put('far',back,swing)
+ const hand=turn(back,[-30,46],swing)
+ put('farHand',hand,swing*.67)
+ const sh=chest([183,101]),ar=pitch+wave*73+mods[1]+bob*2,br=pitch+wave*37+bob*12+mods[1]*.65
+ const elbow=turn(sh,[0,31],ar),wrist=turn(elbow,[-45,17],br)
+ put('upper',sh,ar)
+ put('fore',elbow,br)
+ put('palm',wrist,br+wave*(folk?34:35)+bob*(folk?14:17))
+ joints=[[eye,neck,sh,elbow,wrist],[neck,back,hand],[neck,waist,root],[waist,apron]]
+ placeLegs(root,pelvis,put,joints)
+ joints=joints.map(row=>row.map(loc))
+ return map
+}
+
+function shutter(id,color){
+ const clip=id+'Socket'
+ return `<clipPath id="${clip}"><ellipse rx="${id==='lid'?9.2:7}" ry="8.3"/></clipPath>
+ <g clip-path="url(#${clip})"><g id="${id}">
+ <path fill="${color}" stroke="none" d="M6 -14H34V11H6Z"/>
+ <path stroke="#361b0e" fill="none" stroke-width="1.6" d="M10 -1Q20 3 30 -1"/>
+ </g></g>`
 }
 
 const skins=[['原版奶蛙']],names=['眨眼','挥手','下蹲','连播'],dur=[1.4,2.6,2.4,6.4]
@@ -111,39 +168,7 @@ function exportLight(copy){
 function updatePaths(t){light(t);$("canes").style.display=$("split").checked||!$("rods").checked?"none":"";$("landscape").style.display=$("land").checked?"":"none";}
 function exportPaths(copy){exportLight(copy)}
 function rig(time){
- const {blink,wave,q,bob,lean,nod,raise}=track(time)
- const split=$('split').checked,zoom=split?1.28:1.83,dy=split?106:40
- let map={},off=split?{knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],lid:[-111,0],footL:[-76,73],footR:[62,70],thighL:[-52,33],thighR:[49,32],shinL:[-88,43],shinR:[83,44],farEye:[0,-42],far:[-100,-26],farHand:[-162,2],belly:[-109,47]}:{}
- const loc=([x,y])=>[450+(x-160)*zoom,dy+y*zoom]
- function put(id,p,r=0,sy=1,sx=1,sk=0){
- const [ox,oy]=off[id]||[0,0];map[id]=[...loc([p[0]+ox,p[1]+oy]),r,zoom*sy,zoom*sx,sk].map(v=>+v.toFixed(5))
- }
- const move=([x,y],[cx,cy],ang)=>[cx+(x-cx)*Math.cos(rad*ang)-(y-cy)*Math.sin(rad*ang),cy+(x-cx)*Math.sin(rad*ang)+(y-cy)*Math.cos(rad*ang)]
- const add=([x,y],[a,b])=>[x+a,y+b]
- const root=[160+q*7,205+q*25+raise],w=1+q*.045,h=1-.072*q
- const body=([x,y])=>move(add(root,[(x-160)*w,(y-205)*h]),root,lean)
- constrainPelvis(root,body)
- put('torso',root,lean,h,w)
- const neck=body(pivots.head),tilt=mods[4]+nod
- put('head',neck,lean+tilt)
- const eye=move(add(neck,[-13,-45]),neck,lean+tilt)
- put('farEye',move(add(neck,[-30,-43]),neck,lean+tilt),lean+tilt,Math.max(.01,1-blink))
- put('eyes',eye,lean+tilt,Math.max(.01,1-blink))
- put('lid',eye,lean+tilt,blink,blink)
- const swell=mods[6]/100+.068*q+.016*wave+.009*blink
- put('belly',body([144,150+q*3]),lean,h*(1-.63*swell),w*(1+swell))
- const back=body([131,100]),swing=mods[5]+lean+wave*7+q*10+bob*1.8
- put('far',back,swing)
- const hand=move(add(back,[-30,46]),back,swing)
- put('farHand',hand,swing*.67)
- const sh=body([183-3*wave,101-3*wave]),ar=lean+wave*73+mods[1]+bob*2,br=lean+wave*37+bob*12+mods[1]*.65
- const elbow=move(add(sh,[0,31]),sh,ar),wrist=move(add(elbow,[-45,17]),elbow,br)
- put('upper',sh,ar);put('fore',elbow,br);put('palm',wrist,br+wave*35+bob*17)
- joints=[[eye,neck,sh,elbow,wrist],[neck,back,hand],[neck,root]]
- placeLegs(root,body,put,joints)
- put('knot',neck,lean)
- joints=joints.map(row=>row.map(loc))
- return map
+ return assemble(track(time),false)
 }
 // The shaft is rigid. Only the angle at the grip lags the joint.
 function pose(time){
@@ -163,7 +188,7 @@ function pose(time){
  return m
 }
 function bones(time){
- if($('split').checked)return Object.entries(pose(time)).filter(([key])=>!key.startsWith('stick')).map(([,v])=>v).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')
+ if($('split').checked)return Object.entries(pose(time)).filter(([key])=>!key.startsWith('stick')&&!['lid','farLid'].includes(key)).map(([,v])=>v).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')
  return joints.map(line=>'<polyline fill="none" points="'+line.join(' ')+'"/>'+line.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')).join('')
 }
 
@@ -259,12 +284,12 @@ function build(){
  ${part('footL',foot)}${part('footR',at(0,0,1.04,foot,-7))}
  ${part('kneeL',pin(.58))}${part('kneeR',pin(.61))}
  ${part('far',hide('M10 -5Q-19 -2 -37 39Q-38 52 -23 49Q0 14 15 15Z','ochre'))}
- ${part('torso',hide('M-25 -139Q-27 -121 -44 -95C-63 -67 -70 -10 -26 7Q22 24 49 -2C78 -31 58 -85 28 -139Z'))}
+ ${part('chest',hide('M-25 -139Q-27 -121 -44 -95Q-62 -63 -48 -41Q2 -12 51 -45Q62 -68 28 -139Z'))}
+ ${part('torso',hide('M-52 -66Q-66 -9 -26 7Q22 24 49 -2Q68 -23 55 -69Q2 -43 -52 -66Z'))}
  ${part('belly',hide('M-33 27C-46 11 -43 -18 -25 -46Q-15 -61 4 -46C24 -31 53 -4 35 11Q22 23 -19 29Q-29 30 -33 27Z','ivory',.8))}
- ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#92b451" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>')}
+ ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#92b451" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>'+shutter('farLid','#ffda21'))}
  ${part('head',hide('M-29 3C-23 -11 -28 -20 -35 -28Q-37 -30 -36 -34L-31 -48C-27 -58 -17 -64 -5 -63C14 -63 24 -49 29 -33L38 -4Q8 10 -29 3Z')+'<path d="M-36 -31Q-31 -32.6 -20 -31Q-27 -30.5 -35 -29.8Z" fill="#100b05" stroke="none"/>')}
- ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#92b451" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>')}
- ${part('lid','<path d="M-8 0Q0 4 8 -1" fill="none" stroke-width="1.85"/>')}
+ ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#92b451" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>'+shutter('lid','#ffda21'))}
  ${part('knot',pin(1.06))}
  ${part('farHand',at(0,0,.77,hand,-64))}
  ${part('upper',hide('M-13 -3C-12 -18 13 -18 16 -4Q21 13 11 36C7 45 -12 43 -14 32Z')+pin(.84))}
@@ -309,12 +334,12 @@ function pause(b){run=!b;$('play').textContent=b?'播放':'暂停'}
 for(let [id,items] of [['skins',skins.map(s=>s[0])],['actions',names]])items.forEach((name,i)=>{
  let b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(id==='skins'){skin=i;build()}else{act=i;t=0;pause(false)}sync()};$(id).append(b)})
 const limits=[[0,100],[-15,18],[0,100],[-8,8],[-14,14],[-32,22],[-12,12]]
-$('knobs').innerHTML=['闭眼程度','抬臂角度','下蹲深度','身体前倾','头部点动','远臂摆动','腹部伸缩'].map((name,i)=>`<label>${name}<output id="v${i}">0</output><input type="range" id="m${i}" min="${limits[i][0]}" max="${limits[i][1]}" value="0"></label>`).join('')
+$('knobs').innerHTML=['闭眼程度','抬臂角度','下蹲深度','身体前倾','头部点动','远臂摆动','腹片转角（°）'].map((name,i)=>`<label>${name}<output id="v${i}">0</output><input type="range" id="m${i}" min="${limits[i][0]}" max="${limits[i][1]}" value="0"></label>`).join('')
 function sliders(){mods.forEach((v,i)=>{$('v'+i).textContent=v;$('m'+i).value=v});sync()}
 mods.forEach((_,i)=>$('m'+i).oninput=e=>{pause(true);mods[i]=+e.target.value;sliders()})
 $('reset').onclick=()=>{mods.fill(0);t=0;pause(true);sliders()}
-$('save').onclick=()=>download('奶影·本色-v0.7.1-定格.svg',new XMLSerializer().serializeToString($('stage')))
-$('exp').onclick=()=>download('奶影·本色-v0.7.1-'+names[act]+'.svg',encode())
+$('save').onclick=()=>download('奶影·本色-v0.7.2-定格.svg',new XMLSerializer().serializeToString($('stage')))
+$('exp').onclick=()=>download('奶影·本色-v0.7.2-'+names[act]+'.svg',encode())
 $('apply').onclick=()=>{try{
  let o=JSON.parse($('editor').value),a=names.indexOf(o.action),s=skins.findIndex(x=>x[0]===o.skin),m=o.offsets??[0,0,0,0,0,0,0]
  if(Array.isArray(m)&&m.length===4)m.push(0,0,0);if(a<0||s<0||![1,.5,.25].includes(o.speed??1)||!Array.isArray(m)||m.length!==7||!m.every((x,i)=>Number.isFinite(x)&&x>=limits[i][0]&&x<=limits[i][1]))throw Error('检查形象名、动作、速度和七项微调值')

@@ -16,7 +16,7 @@ await p.setViewportSize({width:900,height:660})
 await p.setContent('<style>body{margin:0}</style>'+fs.readFileSync('all.svg','utf8'))
 await p.waitForTimeout(250)
 assert(await p.evaluate(()=>{let s=document.querySelector('svg');s.pauseAnimations();function get(t,k){s.setCurrentTime(t);return document.getElementById(k).getCTM()}
-return get(.4,'eyes').d<.06&&get(2.1,'palm').f<get(0,'palm').f-75&&get(5,'torso').f>get(0,'torso').f+40}))
+return get(0,'lid').a<1&&get(.4,'lid').a>1.75&&get(2.1,'palm').f<get(0,'palm').f-75&&get(5,'torso').f>get(0,'torso').f+40}))
 for(let i=0;i<192;i++){
 await p.evaluate(t=>document.querySelector('svg').setCurrentTime(t),i/30)
 let buf=await p.screenshot({type:'jpeg',quality:95})

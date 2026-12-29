@@ -27,20 +27,20 @@ function build(){
  ${part('footL',boot)}${part('footR',at(0,0,1.05,boot,-8))}
  ${part('kneeL',pin(0,0,.84))}${part('kneeR',pin(0,0,1))}
  ${part('far',`<path fill="url(#red)" d="M10 -5Q-17 -7 -36 37L-21 47Q0 17 15 15Z"/>${imprint(-16,17,.71)}${pin(-15,18,.87)}<path fill="#e59924" d="M-34 27L-15 38L-22 48L-40 39Z"/>`)}
- ${part('torso',`<path mask="url(#jacket)" fill="url(#amber)" d="M-24 -143Q-26 -118 -44 -94C-65 -61 -64 0 -16 11Q35 24 57 -16Q76 -58 27 -136Z"/>
- <path d="M36 -103Q72 -28 32 -5Q14 7 -14 5" stroke-width="1.35" fill="none"/>
- <path d="M25 -88Q60 -39 20 -14Q7 -7 -13 -12" stroke="#b12b12" stroke-width="2" fill="none"/>
+ ${part('chest',`<path mask="url(#jacket)" fill="url(#amber)" d="M-24 -143Q-26 -118 -44 -94Q-63 -62 -47 -42Q4 -11 51 -44Q62 -69 27 -136Z"/>
  <path d="M-33 -109L30 -123L37 -111L-39 -96Z" fill="url(#red)"/>
  <path stroke="#fbc955" d="M-30 -104L30 -117" stroke-dasharray="3 3"/>`)}
+ ${part('torso',`<path mask="url(#jacket)" fill="url(#amber)" d="M-53 -67Q-68 -2 -16 11Q35 24 57 -16Q65 -37 54 -69Q0 -39 -53 -67Z"/>
+ <path d="M48 -64Q62 -22 32 -5Q14 7 -14 5" stroke-width="1.35" fill="none"/>
+ <path d="M38 -59Q48 -32 20 -14Q7 -7 -13 -12" stroke="#b12b12" stroke-width="2" fill="none"/>`)}
  ${part('belly',`<path fill="#ffe082" mask="url(#apron)" d="M-33 29Q-51 1 -30 -38Q-22 -54 -10 -55Q19 -47 42 -9Q52 24 -33 29Z"/>
  <path fill="none" stroke="#901e0e" stroke-width="1.1" d="M-33 21Q-43 -16 -18 -44Q10 -40 35 -7Q43 17 -33 21Z"/>
  <circle cy="-6" r="14" fill="#b42c14"/>${imprint(0,-6,1.2)}<circle cy="-6" r="3.7" fill="#106962"/>`)}
- ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#40965e" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>')}
+ ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#40965e" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>'+shutter('farLid','#ffb12d'))}
  ${part('head',`<path mask="url(#cheek)" fill="url(#amber)" d="M-29 3C-23 -11 -28 -20 -35 -28Q-37 -30 -36 -34L-31 -48C-27 -58 -17 -64 -5 -63C14 -63 24 -49 29 -33L38 -4Q8 10 -29 3Z"/>
  <path d="M13 -40Q29 -20 6 -13Q20 -12 24 -22" fill="#bf2b0f" stroke-width="1.1"/>
  <path d="M-25 -1Q-6 5 34 -12L38 -3Q1 13 -30 8Z" fill="#115550"/>`+'<path d="M-36 -31Q-31 -32.6 -20 -31Q-27 -30.5 -35 -29.8Z" fill="#100b05" stroke="none"/>')}
- ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#40965e" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>')}
- ${part('lid','<path d="M-9 0Q0 5 9 -1" fill="none" stroke-width="2.3"/>')}
+ ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#40965e" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>'+shutter('lid','#ffb12d'))}
  ${part('knot',pin(0,0,.88))}
  ${part('farHand',at(0,0,.74,hand,-64))}
  ${part('upper',`<path mask="url(#sleeve)" d="M-12 -5Q-1 -23 12 -5Q20 10 14 34Q2 43 -14 31Z" fill="url(#red)"/><path d="M-12 27L14 30" stroke="#eeb843"/>${pin(0,0,1.22)}`)}

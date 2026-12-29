@@ -27,15 +27,33 @@ const error=await p.evaluate(()=>{
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
  let worst=0
  const feet={}
+ const parts=[...new Set([...svg.querySelectorAll('animateTransform')].map(el=>el.parentNode.id))]
+ const pins=[
+   ['torso',0,-55,'chest',0,-55],['torso',-16,-55,'belly'],
+   ['torso',-19,-9,'thighL'],['torso',23,-9,'thighR'],
+   ['chest',-3,-128,'head'],['chest',23,-104,'upper'],['chest',-29,-105,'far'],
+   ['head',-13,-45,'eyes'],['head',-30,-43,'farEye'],['head',0,0,'knot'],
+   ['eyes',-20,0,'lid'],['farEye',-20,0,'farLid'],
+   ['upper',0,31,'fore'],['fore',-45,17,'palm'],['far',-30,46,'farHand'],
+   ['knot',0,0,'stick0'],['farHand',0,0,'stick1'],['palm',0,0,'stick2']
+ ]
+ if(parts.includes('ribbon'))pins.push(['chest',29,-128,'ribbon'])
  for(let i=0;i<192;i++){
    svg.setCurrentTime(i/30)
+   for(const id of parts){
+     const m=matrix(id)
+     const [sx,sy]=id.startsWith('stick')?[1,1.72]:[1.83,1.83]
+     worst=Math.max(worst,Math.abs(Math.hypot(m.a,m.b)-sx),
+       Math.abs(Math.hypot(m.c,m.d)-sy),Math.abs(m.a*m.c+m.b*m.d),
+       Math.abs(m.a*m.d-m.b*m.c-sx*sy))
+   }
+   const at=(id,x=0,y=0)=>new DOMPoint(x,y).matrixTransform(matrix(id))
+   for(const [parent,x,y,child,cx,cy] of pins){
+     worst=Math.max(worst,gap(at(parent,x,y),at(child,cx,cy)))
+   }
    for(const [side,u,v] of [['L',33,31],['R',39,36]]){
      const [a,b,k,f]=['thigh','shin','knee','foot'].map(id=>matrix(id+side))
      if(!i) feet[side]=f
-     for(const m of [a,b,k,f]){
-       worst=Math.max(worst,Math.abs(Math.hypot(m.a,m.b)-1.83),
-         Math.abs(Math.hypot(m.c,m.d)-1.83),Math.abs(m.a*m.c+m.b*m.d))
-     }
      worst=Math.max(worst,gap(origin(a,u),origin(k)),gap(origin(b),origin(k)),
        gap(origin(b,v),origin(f)),gap(origin(f),origin(feet[side])),
        gap(origin(f,20),origin(feet[side],20)))
@@ -43,6 +61,6 @@ const error=await p.evaluate(()=>{
  }
  return worst
 })
-console.log('192 frames, maximum leg or foot deviation',error)
+console.log('192 frames, maximum rigid transform or joint deviation',error)
 assert(error<.001)
 }finally{await b.close()}})()

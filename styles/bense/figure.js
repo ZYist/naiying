@@ -20,12 +20,12 @@ function build(){
  ${part('footL',foot)}${part('footR',at(0,0,1.04,foot,-7))}
  ${part('kneeL',pin(.58))}${part('kneeR',pin(.61))}
  ${part('far',hide('M10 -5Q-19 -2 -37 39Q-38 52 -23 49Q0 14 15 15Z','ochre'))}
- ${part('torso',hide('M-25 -139Q-27 -121 -44 -95C-63 -67 -70 -10 -26 7Q22 24 49 -2C78 -31 58 -85 28 -139Z'))}
+ ${part('chest',hide('M-25 -139Q-27 -121 -44 -95Q-62 -63 -48 -41Q2 -12 51 -45Q62 -68 28 -139Z'))}
+ ${part('torso',hide('M-52 -66Q-66 -9 -26 7Q22 24 49 -2Q68 -23 55 -69Q2 -43 -52 -66Z'))}
  ${part('belly',hide('M-33 27C-46 11 -43 -18 -25 -46Q-15 -61 4 -46C24 -31 53 -4 35 11Q22 23 -19 29Q-29 30 -33 27Z','ivory',.8))}
- ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#92b451" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>')}
+ ${part('farEye','<ellipse rx="6.5" ry="7.4" fill="#92b451" stroke-width=".8"/><ellipse cx="-1" cy="1.5" rx="5" ry="5.6" fill="#090904" stroke="none"/>'+shutter('farLid','#ffda21'))}
  ${part('head',hide('M-29 3C-23 -11 -28 -20 -35 -28Q-37 -30 -36 -34L-31 -48C-27 -58 -17 -64 -5 -63C14 -63 24 -49 29 -33L38 -4Q8 10 -29 3Z')+'<path d="M-36 -31Q-31 -32.6 -20 -31Q-27 -30.5 -35 -29.8Z" fill="#100b05" stroke="none"/>')}
- ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#92b451" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>')}
- ${part('lid','<path d="M-8 0Q0 4 8 -1" fill="none" stroke-width="1.85"/>')}
+ ${part('eyes','<ellipse rx="8.5" ry="7.6" fill="#92b451" stroke="#434321" stroke-width=".95"/><circle cx="2.35" cy="1" r="4.45" fill="#030401" stroke="#dfda89" stroke-width=".45"/>'+shutter('lid','#ffda21'))}
  ${part('knot',pin(1.06))}
  ${part('farHand',at(0,0,.77,hand,-64))}
  ${part('upper',hide('M-13 -3C-12 -18 13 -18 16 -4Q21 13 11 36C7 45 -12 43 -14 32Z')+pin(.84))}
