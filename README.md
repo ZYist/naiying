@@ -2,10 +2,10 @@
 
 一个可以离线使用的 SVG 皮影动画工坊。用同一组眨眼、挥手和下蹲，比较两种造型和表演节奏。每段 6.4 秒，30 fps，静音。
 
-| 奶影·本色 · v0.7 | 奶影·花影 · v0.6 |
+| 奶影·本色 · v0.7.1 | 奶影·花影 · v0.6.1 |
 | --- | --- |
 | ![本色](styles/bense/wave.jpg) | ![花影](styles/huaying/wave.jpg) |
-| 主版。黄身白肚、黑手黑脚，三签定长，加入亮相、回摆和灯影变化。 | 民俗备选。红绿袖饰、轮辐关节和雪花镂空，保留初版戏台及动作。 |
+| 主版。黄身白肚、黑手黑脚，三签定长，加入亮相、回摆和灯影变化。 | 民俗备选。红绿袖饰、轮辐关节和雪花镂空，保留初版戏台及表演节奏。 |
 | [视频](styles/bense/demo.mp4) · [SVG](styles/bense/all.svg) · [源码](styles/bense) | [视频](styles/huaying/demo.mp4) · [SVG](styles/huaying/all.svg) · [源码](styles/huaying) |
 
 [并排观看两版](compare.mp4) · [三签连接图](styles/bense/anchors.jpg)
@@ -44,6 +44,10 @@ bash tools/compare.sh
 
 ## 版本与素材
 
-标签 `v0.6` 保存花影，`v0.7` 在保留花影的基础上加入本色与双版本入口。两版均为侧身影偶，远臂为单段。主签接颈根，手签接左右腕。本色根据关节位置和转角历史模拟杆尾滞后。
+奶影·本色和奶影·花影分别使用 `styles/bense/VERSION` 和 `styles/huaying/VERSION`，对应 Git 标签 `bense/v0.7.1` 和 `huaying/v0.6.1`。单独迭代时只更新对应造型的版本和标签。检出标签可同时恢复当时的共享框架。
+
+两版共用 `tools/legs.js`。髋、膝、踝之间的距离由两块硬片决定，脚掌固定，膝钉取两段定长骨骼的交点。手动前倾达到腿长极限时，骨盆随之下移。两版均调整了头顶、下颌、嘴线和双眼，花影保留颊部镂空和领饰。
+
+历史标签 `v0.6` 保存花影，`v0.7` 在保留花影的基础上加入本色与双版本入口。两版均为侧身影偶，远臂为单段。主签接颈根，手签接左右腕。本色根据关节位置和转角历史模拟杆尾滞后。
 
 造型参考[奶小蛙桌宠](https://github.com/runnerww/naiwa-4skins)，工艺参考[华州皮影制作技艺](https://i.ifeng.com/c/8COVZ3vQxvY)和[Denison Museum 影偶构造资料](https://denison.edu/places/museum/exhibitions/133086)。本项目为非官方二创，未收录原桌宠帧库、音轨或外部参考照片。第三方角色与素材权利归各自权利人所有。
