@@ -3,9 +3,11 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.cjs",
-    "test": "node tools/test.cjs"
+    "test": "node tools/test.cjs",
+    "showcase": "npm run build && node tools/showcase.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
-  }
+  },
+  "license": "MIT"
 }

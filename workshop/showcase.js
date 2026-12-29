@@ -1,0 +1,218 @@
+// Each cue is [start frame, clip id, optional first frame]. A rest pose
+// fills gaps between actions. The two performers share one 30 fps clock.
+const programme=[
+ ['garden','花园相迎',90, [[0,'wave',18],[63,'blink']], [[5,'salute']]],
+ ['temple','山路相逢',156, [[0,'walk']], [[9,'walk']]],
+ ['pond','荷畔试跳',102, [[1,'jump'],[68,'blink']], [[0,'squat'],[44,'jump']]],
+ ['pass','关前失足',120, [[0,'turn'],[78,'blink']], [[18,'fall']]],
+ ['study','灯下问答',150, [[0,'talk'],[100,'blink']], [[12,'blink'],[59,'talk']]],
+ ['silk','拱手谢幕',108, [[3,'salute']], [[0,'blink'],[22,'salute']]]
+]
+const showLength=programme.reduce((n,c)=>n+c[2],0)
+const seconds=showLength/fps
+
+function makeShow(){
+ const state={skin,act,t,mods,scene:$('background').value,split:$('split').checked,drag:$('drag').checked}
+ try{
+  mods=Array(7).fill(0)
+  $('split').checked=false
+  $('drag').checked=true
+  return composeShow()
+ }finally{
+  skin=state.skin;act=state.act;t=state.t;mods=state.mods
+  $('split').checked=state.split;$('drag').checked=state.drag
+  $('background').value=state.scene
+  build();draw()
+ }
+}
+
+function composeShow(){
+ const root=document.createElementNS(xmlNS,'svg')
+ const W=1140,sx=W/900
+ function element(parent,type,attrs={},text){
+  const el=document.createElementNS(xmlNS,type)
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
+  if(text!=null)el.textContent=text
+  parent.append(el)
+  return el
+ }
+ function group(parent,attrs){return element(parent,'g',attrs)}
+ // Put every channel on identical explicit boundaries. Implicit SMIL timing
+ // can disagree with rounded keyTimes by one sample on a direction change.
+ function animate(node,attr,values,type=null){
+  const keys=[]
+  values.forEach((v,i)=>{if(!i||v!==values[i-1])keys.push(i)})
+  if(!type)node.setAttribute(attr,values[0])
+  if(!type&&keys.length===1)return
+  const params={attributeName:attr,calcMode:'discrete',dur:seconds+'s',repeatCount:'indefinite'}
+  params.values=keys.map(i=>values[i]).join(';')
+  if(keys.length>1)params.keyTimes=keys.map(i=>i?String(+((i-.045)/values.length).toFixed(4)).slice(1):0).join(';')
+  if(type)Object.assign(params,{type,additive:type==='translate'?'replace':'sum'})
+  element(node,type?'animateTransform':'animate',params)
+ }
+ function prefixIds(node,prefix){
+  const all=[node,...node.querySelectorAll('*')]
+  const ids=new Set(all.map(n=>n.id).filter(Boolean))
+  for(const child of all){
+   if(child.id)child.id=prefix+child.id
+   for(const a of [...child.attributes]){
+    if(a.name==='href'&&ids.has(a.value.slice(1)))a.value='#'+prefix+a.value.slice(1)
+    else if(a.value.includes('url(#'))a.value=a.value.replace(/url\(#([\w.-]+)\)/g,
+      (match,id)=>ids.has(id)?'url(#'+prefix+id+')':match)
+   }
+  }
+ }
+ function period(index){
+  return programme.flatMap((c,j)=>Array(c[2]).fill(j===index?1:0))
+ }
+ function timeline(cues,n){
+  const results=[]
+  let index=-1
+  for(let i=0;i<n;i++){
+   if(cues[index+1]?.[0]===i)index++
+   const [start,id,skip=0]=cues[index]||[0,'blink']
+   act=clips.findIndex(c=>c[1]===id)
+   const f=index<0?0:i-start+skip
+   results.push(pose(Math.min(f,frames[act]-1)/fps))
+  }
+  return results
+ }
+ function movePart(part,seq){
+  const num=x=>+x.toFixed(3)
+  part.setAttribute('transform',transform(...seq[0]))
+  animate(part,'transform',seq.map(v=>num(v[0])+' '+num(v[1])),'translate')
+  animate(part,'transform',seq.map(v=>num(v[2])),'rotate')
+  animate(part,'transform',seq.map(v=>v[4]+' '+v[3]),'scale')
+  if(seq[0][6]!=null)animate(part,'opacity',seq.map(v=>num(v[6])))
+ }
+ // Both actors are drawn from the same assets and joint solver as the editor.
+ root.setAttribute('viewBox','0 0 '+W+' 660')
+ root.setAttribute('width',W);root.setAttribute('height',660)
+ root.setAttribute('role','img')
+ element(root,'title',{},'奶影与奶花 · 影窗六折')
+ element(root,'desc',{},'两位影偶相迎、同行、试跳、失足、问答，最后抱拳谢幕。六景九个动作，静音循环。')
+ $('background').value='garden'
+ skin=0;build()
+ const defs=$('scene').firstElementChild.cloneNode(true)
+ root.append(defs)
+ const scenery=group(root,{transform:'scale('+sx+' 1)'})
+ programme.forEach(([id],j)=>{
+  setStage(id)
+  const stage=$('backdrop').cloneNode(true)
+  prefixIds(stage,'scene'+j+'-')
+  animate(stage,'opacity',period(j))
+  scenery.append(stage)
+ })
+ scenery.append($('glow').cloneNode())
+ const rods=group(root),cast=group(root)
+ for(const [k,id] of ['naiying','naihua'].entries()){
+  skin=actors.findIndex(a=>a.id===id)
+  if(skin<0)throw Error('展演需要内置角色 '+id)
+  build()
+  const timelineData=programme.flatMap(c=>timeline(c[3+k],c[2]))
+  const layer=group(cast,{id:id})
+  const caneLayer=group(rods)
+  const puppet=$('puppet').cloneNode(true)
+  const canes=$('canes').cloneNode(true)
+  canes.removeAttribute('style')
+  const shadow=$('pool').cloneNode()
+  layer.append(shadow,puppet)
+  caneLayer.append(canes)
+  for(const wrap of [layer,caneLayer]){
+   const mount=group(wrap,{transform:'scale('+(k?1:-1)+' 1) translate(-450 0)'})
+   while(wrap.firstChild!==mount)mount.append(wrap.firstChild)
+   const offsets=programme.flatMap(c=>Array(c[2]).fill((570+(k?1:-1)*(c[0]==='temple'?278:177))+' 0'))
+   wrap.setAttribute('transform','translate('+offsets[0]+')')
+   animate(wrap,'transform',offsets,'translate')
+  }
+  for(const key of Object.keys(timelineData[0])){
+   const part=key==='pool'?shadow:(key.startsWith('stick')?canes:puppet).querySelector('#'+key)
+   movePart(part,timelineData.map(m=>m[key]))
+  }
+  prefixIds(caneLayer,'rods'+k+'-')
+  // Scope the two copies independently, including masks and paint servers.
+  prefixIds(layer,id+'-')
+ }
+ const frame=group(root,{transform:'scale('+sx+' 1)'})
+ frame.append($('frame').cloneNode(true))
+ const plaque=group(root,{fill:'#ffdda3','font-family':'Noto Serif CJK SC, Songti SC, SimSun, serif','text-anchor':'middle','font-weight':600})
+ element(plaque,'rect',{x:102,y:595,width:936,height:59,rx:6,fill:'#351816',stroke:'#b77843','stroke-width':2})
+ for(const [x,name] of [[230,'奶影'],[910,'奶花']]){
+  element(plaque,'text',{x,y:634,'font-size':28,'letter-spacing':6},name)
+ }
+ for(const x of [335,805]){
+  element(plaque,'path',{d:'M'+x+' 607v35',stroke:'#b77843'})
+  element(plaque,'path',{d:'M'+x+' 617l7 7-7 7-7-7Z',fill:'#ecaa53'})
+ }
+ programme.forEach(([id,name],i)=>{
+  const label=group(plaque)
+  animate(label,'opacity',period(i))
+  element(label,'text',{x:570,y:634,'font-size':28,'letter-spacing':3},'第'+'一二三四五六'[i]+'折　'+name)
+ })
+ const texture=$('scene').lastElementChild.cloneNode(true)
+ texture.setAttribute('width',W)
+ root.append(texture)
+ // Brief lamp dip on a scenery change. Frame zero stays legible in still viewers.
+ const dim=element(root,'rect',{x:34,y:36,width:1072,height:541,fill:'#3c190c'})
+ animate(dim,'opacity',programme.flatMap((c,j)=>Array.from({length:c[2]},(_,i)=>{
+  const d=Math.min(c[2]-1-i,j===0?99:i)
+  return d<4?[.55,.32,.14,.04][d]:0
+ })))
+ prefixIds(root,'theatre-')
+ return root
+}
+
+function showControls(){
+ const modal=$('theatre')
+ let movie,wasRunning,raf
+ const starts=programme.map((_,i)=>programme.slice(0,i).reduce((n,c)=>n+c[2],0))
+ $('seekShow').max=showLength-1
+ function refresh(){
+  const f=Math.floor(movie.getCurrentTime()*fps)%showLength
+  $('seekShow').value=f
+  $('showClock').textContent=(f/fps).toFixed(1)+' s'
+  $('showToggle').textContent=movie.animationsPaused()?'播放':'暂停'
+  Array.from($('chapters').children).forEach((btn,i)=>{
+   const now=f>=starts[i]&&f<(starts[i+1]??showLength)
+   btn.classList.toggle('active',now)
+   btn.setAttribute('aria-pressed',now)
+  })
+  raf=requestAnimationFrame(refresh)
+ }
+ programme.forEach(([,title],i)=>{
+  const button=document.createElement('button')
+  button.textContent=title
+  button.onclick=()=>{movie.setCurrentTime((starts[i]+4)/fps);movie.unpauseAnimations()}
+  $('chapters').append(button)
+ })
+ $('openShow').onclick=()=>{
+  wasRunning=run
+  pause(true)
+  try{
+   if(!movie){
+    movie=makeShow()
+    $('screening').append(movie)
+   }
+   modal.showModal()
+   movie.setCurrentTime(0)
+   movie.unpauseAnimations()
+   refresh()
+  }catch(e){
+   pause(!wasRunning)
+   $('message').textContent='展演加载失败 · '+e.message
+  }
+ }
+ $('dismiss').onclick=()=>modal.close()
+ modal.onclose=()=>{
+  cancelAnimationFrame(raf)
+  movie.pauseAnimations()
+  pause(!wasRunning)
+ }
+ $('showToggle').onclick=()=>{
+  if(movie.animationsPaused())movie.unpauseAnimations()
+  else movie.pauseAnimations()
+ }
+ $('seekShow').oninput=e=>{movie.pauseAnimations();movie.setCurrentTime(e.target.value/fps)}
+ $('saveShow').onclick=()=>download('影窗六折.svg',new XMLSerializer().serializeToString(movie))
+}
+showControls()

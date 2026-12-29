@@ -45,10 +45,22 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 @media(max-width:940px){main{grid-template-columns:1fr}header{padding-bottom:12px}body{padding:12px}}
 @media(max-width:620px){#choices{grid-template-columns:repeat(3,minmax(0,1fr))}footer{padding:10px 8px;gap:5px;justify-content:space-between;font-size:12px}footer button,footer select{padding:5px}footer output{font-size:11px;letter-spacing:0}footer input{order:5;flex-basis:100%}h1{font-size:21px}header small{display:none}header button{padding:7px;font-size:12px}header{gap:6px}.gallery{padding:0 10px 12px}.bar{gap:6px}header b{display:none}}
 @media(max-width:620px){#choices{display:flex;overflow-x:auto;padding:2px;scroll-snap-type:x proximity}#choices button{flex:0 0 26%;scroll-snap-align:start}#skins button{padding:7px;gap:6px}#skins img{width:32px;height:32px}#actions button{padding:7px 4px}}
+#theatre{width:min(1000px,96vw);padding:0 18px 16px;color:#ffe8c5;background:#241613;border:1px solid #936136;border-radius:14px}
+#theatre::backdrop{background:#0f0807dd}
+#screening svg{display:block;width:100%;height:auto;max-height:65vh;margin:auto}
+#showClock{min-width:50px;font-variant-numeric:tabular-nums}
+#seekShow{min-width:50px;flex:1}
+#chapters{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0}
+#chapters button{padding:7px 3px}
+.license summary{font-size:12px;color:var(--muted);width:fit-content}
+.license pre{white-space:pre-wrap;color:#ebcdab;font-size:13px}
+#openShow{border-color:#ba824c;color:#ffd18b}
+@media(max-width:620px){#chapters{grid-template-columns:repeat(3,1fr)}#theatre{padding:0 10px 12px}#theatre small{display:none}#theatre button{font-size:12px;padding:6px}header h1{font-size:18px}header button{padding:6px}}
+@media(max-width:380px){header h1{width:100%}#openShow{margin-left:0}}
 </style></head>
 <body>
 <header><b>影</b><h1>奶影工坊</h1><small>v1.1　/　SVG 皮影戏</small>
-<button class="push" id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<button class="push" id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
 <main><section class="panel">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" id="stage" aria-label="皮影预览"><g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g></svg>
 <footer>
@@ -77,6 +89,20 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 <details><summary>动作指令 · JSON</summary><textarea id="editor" rows="10"></textarea><button id="apply">载入指令</button> <output id="info"></output></details>
 <details><summary>素材导入说明</summary><p>角色须符合 naiying-1 骨架规范。下载样板，保留部件 ID 和铆点，修改 data-id、data-name、data-version 后导入。</p><p>背景支持 PNG、JPEG、WebP 和静态 SVG，居中裁切至影窗。点击「保存工坊」可将本次素材和动作打包进一个 HTML。说话只演示口型。</p></details>
 </aside></main>
+<dialog id="theatre" aria-labelledby="playTitle">
+ <div class="bar"><h2 id="playTitle">影窗六折</h2><small>奶影与奶花　·　24.2 秒</small>
+ <button class="push" id="dismiss">返回工坊</button></div>
+ <div id="screening"></div>
+ <div id="chapters" aria-label="选折"></div>
+ <div class="row"><button id="showToggle">暂停</button>
+ <input type="range" min="0" max="725" value="0" aria-label="展演进度" id="seekShow">
+ <output id="showClock"></output>
+ <button id="saveShow">保存展演 SVG</button></div>
+</dialog>
+<details class="license"><summary>© 2026 ZYist　·　MIT License</summary>
+<p>工坊软件及随附文档采用 MIT 许可证。第三方角色及素材的权利归各自权利人所有。</p>
+<pre>/*LICENSE*/</pre></details>
+
 <script type="application/json" id="library">/*LIBRARY*/</script>
 <script>
 const blank=document.documentElement.cloneNode(true)
