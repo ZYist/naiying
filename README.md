@@ -1,13 +1,49 @@
 # 奶影戏 · Naiying
 
-## 奶影·花影  v0.6
+一个可以离线使用的 SVG 皮影动画工坊。用同一组眨眼、挥手和下蹲，比较两种造型和表演节奏。每段 6.4 秒，30 fps，静音。
 
-![花影挥手](styles/huaying/wave.jpg)
+| 奶影·本色 · v0.7 | 奶影·花影 · v0.6 |
+| --- | --- |
+| ![本色](styles/bense/wave.jpg) | ![花影](styles/huaying/wave.jpg) |
+| 主版。黄身白肚、黑手黑脚，三签定长，加入亮相、回摆和灯影变化。 | 民俗备选。红绿袖饰、轮辐关节和雪花镂空，保留初版戏台及动作。 |
+| [视频](styles/bense/demo.mp4) · [SVG](styles/bense/all.svg) · [源码](styles/bense) | [视频](styles/huaying/demo.mp4) · [SVG](styles/huaying/all.svg) · [源码](styles/huaying) |
 
-以雪花镂空、红绿袖饰、飘带和灯笼戏台演绎眨眼、挥手、下蹲。
+[并排观看两版](compare.mp4) · [三签连接图](styles/bense/anchors.jpg)
 
-下载项目后用 Chromium 打开 `styles/huaying/index.html`，可以离线调试并导出 SVG。[观看样片](styles/huaying/demo.mp4)
+## 打开工坊
 
-安装 Node.js 后执行 `npm run build` 重建页面。用 `npm install` 和 `npx playwright install chromium` 准备测试依赖，再执行 `npm test`。Linux 安装 FFmpeg 后执行 `bash tools/make.sh huaying` 可重新生成动画。
+下载项目并解压，用 Chromium 打开根目录的 `index.html`，点选造型。拖动时间轴暂停，开启骨骼或拆解部件，微调后点击「导出动态 SVG」。关闭拆解再导出完整角色。SVG 使用 SMIL，部分静态查看器只显示一帧。
 
-造型参考[奶小蛙桌宠](https://github.com/runnerww/naiwa-4skins)与[华州皮影制作技艺](https://i.ifeng.com/c/8COVZ3vQxvY)。相关角色权利归各自权利人所有。
+在「动作指令」中可直接载入下列内容。两套造型沿用同一个角色标识，方便复用指令。
+
+```json
+{"skin":"原版奶蛙","action":"挥手","speed":0.5,"offsets":[0,0,0,0,-3,5,0]}
+```
+
+动作可选眨眼、挥手、下蹲、连播。速度可选 1、0.5、0.25。七项偏移依次控制闭眼、抬臂、下蹲、前倾、头部、远臂和腹部。
+
+## 从源码构建
+
+每种造型独立保留舞台 `paper.js`、影偶 `figure.js`、动作 `pose.js` 和界面模板 `base.html`。共用的构建、测试和渲染脚本位于 `tools/`。改动源文件后在仓库根目录运行以下命令。
+
+```sh
+npm run build
+npm ci
+npx playwright install chromium
+npm test
+node tools/pins.cjs styles/huaying/all.svg styles/bense/all.svg
+```
+
+仅重建网页需要 Node.js。测试和渲染使用 Playwright，可设置 CHROME 指向本地 Chromium。以下命令还需要 Bash、FFmpeg 和 H.264 编码器。对比字幕使用 Linux 的 Noto Serif CJK 字体。
+
+```sh
+bash tools/make.sh huaying
+bash tools/make.sh bense
+bash tools/compare.sh
+```
+
+## 版本与素材
+
+标签 `v0.6` 保存花影，`v0.7` 在保留花影的基础上加入本色与双版本入口。两版均为侧身影偶，远臂为单段。主签接颈根，手签接左右腕。本色根据关节位置和转角历史模拟杆尾滞后。
+
+造型参考[奶小蛙桌宠](https://github.com/runnerww/naiwa-4skins)，工艺参考[华州皮影制作技艺](https://i.ifeng.com/c/8COVZ3vQxvY)和[Denison Museum 影偶构造资料](https://denison.edu/places/museum/exhibitions/133086)。本项目为非官方二创，未收录原桌宠帧库、音轨或外部参考照片。第三方角色与素材权利归各自权利人所有。
