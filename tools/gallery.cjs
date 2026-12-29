@@ -9,11 +9,11 @@ const fs=require('node:fs'),{chromium}=require('playwright'),assert=require('nod
    const p=await b.newPage({viewport:{width:1240,height:1080}})
    p.on('pageerror',e=>{throw e})
    p.on('console',m=>{if(m.type()==='error')console.error(m.text())})
-   await p.setContent(fs.readFileSync('styles/'+role+'/index.html','utf8'))
-   await p.evaluate(()=>{pause(true);t=2.1;draw()})
+   await p.setContent(fs.readFileSync('index.html','utf8'))
+   await p.evaluate(role=>{pause(true);skin=actors.findIndex(a=>a.id===role);act=1;t=.7;build();sync()},role)
    const scenes=await p.evaluate(()=>stages.map(s=>s.id))
    for (const id of scenes){
-    const data=await p.evaluate(id=>{t=0;chooseStage(id);const xml=stageOnly();t=2.1;draw();return xml},id)
+    const data=await p.evaluate(id=>{t=0;chooseStage(id);const xml=stageOnly();t=.7;draw();return xml},id)
     if(role==='naiying'){
      backgrounds.set(id,data)
      fs.writeFileSync('stage/backdrops/'+id+'.svg',data)

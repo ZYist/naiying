@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奶影工坊 · v1.1</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f4bd6e;--line:#604035;--muted:#d3af8a}
+html{min-height:100%;background:#1a1110}body{min-height:100vh;margin:auto;max-width:1320px;background:radial-gradient(ellipse at 35% 0,#41251e,transparent 63%),#1a1110;color:#fff1d6;padding:17px 3%;font:14px/1.55 system-ui,sans-serif}
+header,footer,.row,.bar,.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{padding:5px 0 20px}h1,h2{margin:0;font:600 26px/1.4 "Noto Serif CJK SC",serif;letter-spacing:2px}h2{font-size:18px}header b{background:#a03927;border:1px solid #eeae6d;padding:3px 8px;border-radius:5px;font:24px serif}
+small,output,.muted{font-size:12px;color:var(--muted);letter-spacing:.4px}h2 small{font-family:serif;color:var(--gold);margin-right:9px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.panel{background:#2e1d1a;border-radius:12px;border:1px solid #513329;overflow:hidden}
+button,.file,select{cursor:pointer;padding:8px 13px;background:#432b23;color:inherit;font:inherit;border:1px solid var(--line);border-radius:7px}
+button:hover,.file:hover,select:hover{border-color:var(--gold)}
+button.active,.gold{color:#251410;background:var(--gold);border-color:var(--gold);font-weight:600}
+button.active small{color:#623724}
+button:focus-visible,select:focus-visible,summary:focus-visible,.file:focus-within{outline:2px solid var(--gold)}
+.file{position:relative;overflow:hidden}.file input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}
+#stage{display:block;width:100%}
+.push{margin-left:auto}
+footer{padding:13px 16px}footer input{flex:1;min-width:80px}
+footer output{font-variant-numeric:tabular-nums}
+#now{min-width:2.3em;text-align:center;color:var(--gold)}
+input{accent-color:var(--gold)}
+#choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#choices button{padding:4px 4px 7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#201411;font-size:13px}
+#choices img{display:block;width:100%;margin-bottom:6px;border-radius:4px}
+#choices [aria-pressed=true]{color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.gallery,aside{padding:0 17px 17px}.gallery{border-top:1px solid var(--line)}
+.bar{padding:14px 0 12px}.bar .file,.bar button,.bar select{font-size:13px;padding:6px 9px}.bar select{max-width:145px}
+#actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#actions button{padding:10px 5px}
+#actions button:nth-child(10){grid-column:span 2}
+#skins,.check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#skins button{display:flex;text-align:left;align-items:center;gap:9px;padding:8px 10px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+#skins small{display:block;margin-top:2px}#skins img{width:40px;height:40px;border-radius:100%;background:#fff0c8;object-fit:cover}
+.check{margin-bottom:10px}.check label{display:flex;gap:5px;align-items:center}
+aside .bar:not(:first-child),details{border-top:1px solid var(--line);margin-top:15px}
+summary{cursor:pointer;color:#f0c996;padding-top:12px}
+#knobs label{display:block;margin-top:9px}#knobs input{width:100%;margin:4px 0}#knobs output{float:right}
+textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;font:13px monospace}
+.tools{padding-top:10px}.tools button{font-size:13px;padding:7px 10px}
+#message{display:block;color:#ffcc82;overflow-wrap:anywhere;margin-top:8px}
+@media(max-width:940px){main{grid-template-columns:1fr}header{padding-bottom:12px}body{padding:12px}}
+@media(max-width:620px){#choices{grid-template-columns:repeat(3,minmax(0,1fr))}footer{padding:10px 8px;gap:5px;justify-content:space-between;font-size:12px}footer button,footer select{padding:5px}footer output{font-size:11px;letter-spacing:0}footer input{order:5;flex-basis:100%}h1{font-size:21px}header small{display:none}header button{padding:7px;font-size:12px}header{gap:6px}.gallery{padding:0 10px 12px}.bar{gap:6px}header b{display:none}}
+@media(max-width:620px){#choices{display:flex;overflow-x:auto;padding:2px;scroll-snap-type:x proximity}#choices button{flex:0 0 26%;scroll-snap-align:start}#skins button{padding:7px;gap:6px}#skins img{width:32px;height:32px}#actions button{padding:7px 4px}}
+</style></head>
+<body>
+<header><b>影</b><h1>奶影工坊</h1><small>v1.1　/　SVG 皮影戏</small>
+<button class="push" id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<main><section class="panel">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" id="stage" aria-label="皮影预览"><g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g></svg>
+<footer>
+<button id="play">暂停</button><button id="prev" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button>
+<span id="now"></span><input id="time" aria-label="时间轴" type="range" min="0" step="1"><output id="clock"></output>
+<select id="speed" aria-label="速度"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+</footer>
+<div class="gallery"><div class="bar"><h2>幕景</h2><select id="background" aria-label="选择背景"></select>
+<label class="file push">＋ 导入背景<input id="bgFile" type="file" accept=".png,.jpg,.jpeg,.webp,.svg"></label><button id="downloadStage">保存背景</button></div>
+<div id="choices"></div></div>
+</section>
+<aside class="panel">
+<div class="bar"><h2><small>01</small>角色</h2><label class="file push">＋ 导入角色<input id="roleFile" type="file" accept=".svg"></label></div>
+<div id="skins"></div>
+<div class="tools"><button id="assetOut">保存角色 SVG</button><button id="sample">下载角色样板</button></div>
+<output id="message" aria-live="polite"></output>
+<div class="bar"><h2><small>02</small>动作</h2><small class="push">30 帧 / 秒</small></div>
+<div id="actions"></div>
+<div class="bar"><h2><small>03</small>舞台与拆解</h2></div>
+<div class="check">
+<label><input id="rods" type="checkbox" checked>操纵杆</label><label><input id="drag" type="checkbox" checked>杆尾惯性</label>
+<label><input id="land" type="checkbox" checked>衬景</label><label><input id="lighting" type="checkbox" checked>灯影</label>
+<label><input id="bones" type="checkbox">显示骨骼</label><label><input id="anchors" type="checkbox">三签连接点</label>
+<label><input id="split" type="checkbox">拆解部件</label><button id="save">保存定格</button></div>
+<details><summary>姿态微调</summary><div id="knobs"></div><button id="reset">归零</button></details>
+<details><summary>动作指令 · JSON</summary><textarea id="editor" rows="10"></textarea><button id="apply">载入指令</button> <output id="info"></output></details>
+<details><summary>素材导入说明</summary><p>角色须符合 naiying-1 骨架规范。下载样板，保留部件 ID 和铆点，修改 data-id、data-name、data-version 后导入。</p><p>背景支持 PNG、JPEG、WebP 和静态 SVG，居中裁切至影窗。点击「保存工坊」可将本次素材和动作打包进一个 HTML。说话只演示口型。</p></details>
+</aside></main>
+<script type="application/json" id="library">/*LIBRARY*/</script>
+<script>
+const blank=document.documentElement.cloneNode(true)
+const $=id=>document.getElementById(id),pi=Math.PI,rad=pi/180,fps=30
+const library=JSON.parse($('library').textContent)
+let skin=0,act=9,t=0,run=true,mods=[0,0,0,0,0,0,0],last=0,joints=[]
+/*SCRIPT*/
+</script></body></html>

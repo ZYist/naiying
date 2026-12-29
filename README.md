@@ -1,61 +1,62 @@
-# 奶影戏 · SVG 皮影工坊
+# 奶影工坊 v1.1
 
-两副影偶，共用六套影窗。下载项目，解压后打开 `index.html`，先选景，再点「进入戏台」。角色页也可以单独保存，在支持 SVG SMIL 的浏览器中离线运行。演示依次为眨眼、挥手、下蹲，全长 6.4 秒，30 fps，静音。
+[工坊单文件](index.html) · [六动作并排视频](compare.mp4) · [角色 SVG 规范](characters/FORMAT.md) · [青衣样板](characters/template.svg)
 
-[奶影 v1.0 发布页](https://github.com/ZYist/naiying/releases/tag/naiying%2Fv1.0)　·　[奶花 v1.0 发布页](https://github.com/ZYist/naiying/releases/tag/naihua%2Fv1.0)　·　[同台演示](compare.mp4)　·　[六景图录](stage/gallery.jpg)
+将 `index.html` 下载到本地，用新版 Chrome 或 Edge 打开。角色、幕景、动作和播放器均内嵌在文件里。无需服务器、安装依赖或联网。GitHub 源码页只显示代码，需下载文件后打开。
 
-![六种幕景，两个角色均可自由选用](stage/gallery.jpg)
+![奶影和奶花的六个新动作](comparison.jpg)
 
-| 角色 | 表演特点 | 演示与源码 |
-| --- | --- | --- |
-| 奶影 v1.0 | 黄身白肚，亮相有停顿，杆尾有回摆 | [视频](styles/naiying/demo.mp4) · [SVG](styles/naiying/all.svg) · [三签](styles/naiying/anchors.jpg) · [源码](styles/naiying) |
-| 奶花 v1.0 | 红袖和石绿护腕，镂花腹片，动作连贯 | [视频](styles/naihua/demo.mp4) · [SVG](styles/naihua/all.svg) · [源码](styles/naihua) |
+## 使用
 
-## 幕景与导出
+- **选角色**　内置[奶影 v1.1](characters/naiying/1.1.svg)和[奶花 v1.1](characters/naihua/1.1.svg)。两套造型在同一舞台切换，保留动作、进度、背景和调节值。
+- **选幕景**　默认花园戏台。另有云山古寺、荷塘月色、书斋灯火、边关落日、素绢影窗。[六景图录](stage/gallery.jpg)。
+- **选动作**　支持单独循环、新动作连播、全部连播。可以暂停、逐帧看铆点、拆解皮片、关闭操纵杆或单独关闭杆尾惯性。
+- **导入素材**　角色用 `naiying-1` 骨架 SVG。背景支持 PNG、JPEG、WebP、静态 SVG，限 20 MB，居中裁切填满 848 × 551 的影窗，以 2 倍分辨率内嵌为 PNG。接近 1.54∶1 的图裁切较少。导入的 SVG 背景会栅格化，角色仍为矢量。
+- **保存工坊**　把导入库、所选角色、动作、背景、速度和姿态偏移打包到一个新 HTML。关闭前请保存，下次打开新文件。原文件不会自动改写。时间轴从所选动作开头播放，调试开关不随项目保存。
+- **导出动态 SVG**　导出当前动作或连播，独立运行。SVG 使用 SMIL，静态查看器可能只显示一帧。也能保存角色、定格或无角色的背景。导出完整角色前关闭「拆解部件」。
 
-默认使用花园戏台。首页选景同时更新两幅预览。进入戏台后可点缩略图切换，保留动作、进度和姿态。点「保存背景 SVG」可单独取出当前影窗。关闭「衬景」保留框架和绢幕。导出完整表演前关闭「拆解部件」。
+## 动作表
 
-| 幕景 | 指令编号 | 布景 |
-| --- | --- | --- |
-| [花园戏台](stage/backdrops/garden.svg) | `garden` | 梅枝、双灯、镂栏和飞檐小亭 |
-| [云山古寺](stage/backdrops/temple.svg) | `temple` | 层峦、松石、雁阵和古塔 |
-| [荷塘月色](stage/backdrops/pond.svg) | `pond` | 垂柳、荷叶、石桥与月影 |
-| [书斋灯火](stage/backdrops/study.svg) | `study` | 红帷、烛台、书案和花窗 |
-| [边关落日](stage/backdrops/pass.svg) | `pass` | 城楼、旌旗和暮色群山 |
-| [素绢影窗](stage/backdrops/silk.svg) | `silk` | 只留透光绢幕和雕花窗框 |
+视频为 30 fps、静音，左侧奶影，右侧奶花。「新动作连播」共 18.7 秒，「全部连播」在前面加上眨眼、挥手和下蹲，共 25.1 秒。
 
-「动作指令」支持下列 JSON。可将 `skin` 改成当前戏台对应的角色名。旧指令的 `原版奶蛙` 仍可用于两版。省略 `scene` 会回到花园戏台。也可用 `index.html?scene=pond` 打开角色页。
+| 新动作 | 视频起点 | 表演设计 |
+| --- | ---: | --- |
+| 走路 | 0.0 s | 左右脚轮换支撑，摆臂往返 |
+| 转身 | 4.8 s | 蓄力、提身翻面、反向亮相、转回 |
+| 跳跃 | 7.4 s | 蹲蓄、腾空收腿、落地回弹 |
+| 摔倒 | 9.6 s | 脚滑后仰、着地回弹、停顿起身 |
+| 抱拳 | 12.9 s | 远手换拳片，近掌相合，俯身行礼 |
+| 说话 | 15.7 s | 下颌开合，停顿、眨眼和手势，无配音 |
+
+所有皮片保持固定尺寸。转身以平面影偶在抬起时直接翻面表现，方向切换采用离散帧。三根签分别连接颈根及双腕，杆尾取过去 10 帧的角度变化。导出采用 30 fps 离散姿态，避免播放器在方向翻转时将影偶插值压扁。
+
+## 角色版本和指令
+
+工坊版本、角色版本和骨架格式独立。角色按 `characters/<id>/<version>.svg` 存放，[目录清单](characters/catalog.json)决定哪些版本内置。增加默认角色时保留旧版 SVG、更新清单、重新构建。可在浏览器内直接导入其他版本。
 
 ```json
-{"skin":"奶影","action":"挥手","scene":"pond","land":true,"speed":0.5,"offsets":[0,0,0,0,-3,5,0]}
+{"actor":"naihua@1.1","skin":"奶花","action":"抱拳","scene":"temple","land":true,"speed":1,"offsets":[0,0,0,0,0,0,0]}
 ```
 
-动作可选眨眼、挥手、下蹲、连播。速度可选 1、0.5、0.25。七项偏移依次控制闭眼、抬臂、下蹲、前倾、头部、远臂和腹片转角（度）。静态查看器可能只显示一帧，建议用 Chromium 播放。
+动作指令优先按 `actor` 精确选版，旧版指令没有该字段时按 `skin` 匹配。自定义素材需在当前工坊内可用。七项偏移依次是闭眼、抬臂、下蹲、前倾、头部、远臂、腹片转角。场景编号依次为 `garden`、`temple`、`pond`、`study`、`pass`、`silk`。
 
-## 构建与验证
-
-`stage/paper.js` 定义幕景目录、配色、影窗和灯光，`stage/scenes.js` 绘制衬景。角色各自维护 `VERSION`、`figure.js`、`pose.js`、`base.html`。修改源码后运行 `npm run build` 重新生成首页和两个独立页面。
+## 开发与验证
 
 ```sh
+npm run build
 npm ci
 npx playwright install chromium
-npm run build
-node tools/gallery.cjs
-bash tools/make.sh naiying
-bash tools/make.sh naihua
-bash tools/compare.sh
 npm test
-node tools/pins.cjs styles/naiying/all.svg styles/naihua/all.svg
+node tools/gallery.cjs
+bash tools/make.sh naiying garden
+bash tools/make.sh naihua garden
+bash tools/compare.sh garden
 ```
 
-可用 `CHROME` 指定本地 Chromium。渲染使用 Bash、FFmpeg 和 H.264 编码器。图录和对比字幕使用 Linux Noto Serif CJK 字体。运行 `bash tools/make.sh naiying pond` 将指定场景单独渲染到 `renders/naiying/pond/`，保留角色目录里的默认成片。
+构建只用 Node.js。自动化测试可用 `CHROME` 指定 Chromium，视频渲染需要 Bash、FFmpeg 和 Noto Serif CJK 字体。单角色演示保存在 `renders/<id>-<version>-<scene>/`。测试检查角色导入、版本冲突、本地背景、保存后重新载入、SVG 导出、三签连接和各关节的逐帧偏差。
 
-`tools/rig.js` 控制定长影偶和旋转眼皮，胸片、腰片、腹片独立转动。主签接颈根，手签接左右腕。远臂为单段。`tools/legs.js` 用两段定长腿片约束膝、踝位置。测试按 30 fps 检查导出的 SVG 中各关节连接、缩放、剪切和脚掌位置。采样点之间由浏览器插值。图录脚本会逐一比较两个角色导出的六套背景。
+`workshop/` 存放界面、导入逻辑、动作和播放器，`stage/` 存放共享影窗，`tools/rig.js`、`tools/legs.js` 负责刚性骨架。原独立戏台可从历史标签 `naiying/v1.0`、`naihua/v1.0` 获取。
 
-## 版本与参考
+## 参考资料
 
-奶影从 `bense/v0.7.2`（原本色）延续至 `naiying/v1.0`，奶花从 `huaying/v0.6.2`（原花影）延续至 `naihua/v1.0`。两者分别打标签，检出各自的标签可恢复对应的共享框架。
-
-- 影窗和摆台参考中国文化研究院[《皮影戏是如何运作？》](https://chiculture.org.hk/sc/china-five-thousand-years/1826)。
-- 花园、家居、桌椅的布景参考[《人民日报》刊载的成都博物馆和西安市明清皮影艺术博物馆供图](http://sc.people.com.cn/n2/2023/0126/c345167-40278371.html)。六套场景均为本项目绘制的 SVG，未打包馆藏照片。
-- 造型参考[奶小蛙桌宠](https://github.com/runnerww/naiwa-4skins)，工艺参考[华州皮影制作技艺](https://i.ifeng.com/c/8COVZ3vQxvY)和[Denison Museum 影偶构造资料](https://denison.edu/places/museum/exhibitions/133086)。本项目为非官方二创。第三方角色与素材权利归各自权利人所有。
+影窗参考中国文化研究院[《皮影戏是如何运作？》](https://chiculture.org.hk/sc/china-five-thousand-years/1826)，衬景参考[《人民日报》刊载的博物馆供图](http://sc.people.com.cn/n2/2023/0126/c345167-40278371.html)。角色参考[奶小蛙桌宠](https://github.com/runnerww/naiwa-4skins)，工艺参考[华州皮影制作技艺](https://i.ifeng.com/c/8COVZ3vQxvY)和[Denison Museum 影偶构造资料](https://denison.edu/places/museum/exhibitions/133086)。本项目为非官方二创，第三方角色和素材权利归各自权利人所有。

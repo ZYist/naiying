@@ -1,6 +1,14 @@
-const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8')
-const scripts=['../../tools/legs.js','../../tools/rig.js','../../stage/scenes.js',
- '../../stage/paper.js','../../stage/controls.js','pose.js','figure.js']
-fs.writeFileSync('index.html',read('base.html')
- .replaceAll('{{version}}',read('VERSION').trim())
- .replace('/*SCRIPT*/',()=>scripts.map(read).join('\n')))
+const fs=require('node:fs'),path=require('node:path')
+process.chdir(path.resolve(__dirname,'..'))
+const read=f=>fs.readFileSync(f,'utf8')
+const scripts=['tools/legs','tools/rig','stage/scenes','stage/paper','stage/controls',
+ 'workshop/library','workshop/motion','workshop/marks','workshop/app']
+const characters=JSON.parse(read('characters/catalog.json')).map(({id,version})=>{
+ const svg=read('characters/'+id+'/'+version+'.svg')
+ if(!svg.includes('data-id="'+id+'"')||!svg.includes('data-version="'+version+'"'))throw Error('Asset mismatch: '+id)
+ return svg
+})
+const assets={characters,sample:read('characters/template.svg'),backgrounds:[]}
+fs.writeFileSync('index.html',read('workshop/base.html')
+ .replace('/*LIBRARY*/',()=>JSON.stringify(assets).replaceAll('<','\\u003c'))
+ .replace('/*SCRIPT*/',()=>scripts.map(s=>read(s+'.js')).join('\n')))

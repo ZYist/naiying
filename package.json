@@ -2,8 +2,10 @@
   "name": "naiying",
   "private": true,
   "scripts": {
-    "build": "node tools/run.cjs build",
-    "test": "node tools/run.cjs test"
+    "build": "node tools/build.cjs",
+    "test": "node tools/test.cjs"
   },
-  "devDependencies": { "playwright": "1.62.1" }
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
 }

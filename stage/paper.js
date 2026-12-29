@@ -85,7 +85,7 @@ function setStage(id){
  seed=previous
 }
 function lightAt(time){
- const depth=typeof track==="function"?track(time).depth:0,x=time/dur[act]*2*pi
+ const depth=typeof track==="function"?(track(time).depth||0):0,x=time/dur[act]*2*pi
  const on=$('lighting').checked&&!$('split').checked
  return [on?(.28+.09*Math.sin(3*x)+.04*Math.cos(11*x)):0,on?.31+1.45*depth:0,on?448+17*Math.sin(2*x):448]
 }
