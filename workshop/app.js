@@ -16,7 +16,7 @@ function encode(){
  const seq=Array.from({length:frames[act]},(_,i)=>pose(i/fps))
  // Sample rigid poses on the same frame clock as the player. Discrete
  // transforms preserve handedness at a flip and keep every pin registered.
- const keyTimes=seq.map((_,i)=>i?((i-.002)/seq.length).toFixed(8):0).join(';')
+ const timeKey=i=>i?((i-.01)/seq.length).toFixed(8):0
  for(const id of Object.keys(seq[0])){
   const obj=copy.querySelector('#'+id)
   obj.removeAttribute('transform')
@@ -26,11 +26,13 @@ function encode(){
    const alpha=type==='opacity'
    const el=document.createElementNS(xmlNS,alpha?'animate':'animateTransform')
    const values=seq.map(a=>fn(a[id]))
-   const constant=values.every(x=>x===values[0])
+   const keys=[]
+   values.forEach((v,i)=>{if(!i||v!==values[i-1])keys.push(i)})
+   const constant=keys.length===1
    if(constant&&alpha){obj.setAttribute('opacity',values[0]);continue}
    const attrs={dur:dur[act]/Number($('speed').value)+'s',repeatCount:'indefinite',calcMode:'discrete',
-     values:constant?values[0]:values.join(';'),attributeName:alpha?'opacity':'transform'}
-   if(!constant)attrs.keyTimes=keyTimes
+     values:keys.map(i=>values[i]).join(';'),attributeName:alpha?'opacity':'transform'}
+   if(!constant)attrs.keyTimes=keys.map(timeKey).join(';')
    if(!alpha)Object.assign(attrs,{type,additive:'sum'})
    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
    obj.append(el)
@@ -50,6 +52,7 @@ function instruction(){
 }
 function sync(){
  syncStage()
+ syncActions()
  $('time').max=frames[act]-1
  for(const [id,n] of [['skins',skin],['actions',act]])Array.from($(id).children).forEach((b,i)=>{
   b.classList.toggle('active',i===n);b.setAttribute('aria-pressed',i===n)
@@ -58,11 +61,36 @@ function sync(){
  draw()
 }
 function pause(b){run=!b;$('play').textContent=b?'播放':'暂停'}
+function selectAction(i){
+ act=i;t=0;pause(false);sync()
+}
+let selectedGroup=0
+groups.forEach(([name,start,end],i)=>{
+ const b=document.createElement('button')
+ b.textContent=name+' '+(end-start)
+ b.onclick=()=>selectAction(start)
+ $('categories').append(b)
+})
 names.forEach((name,i)=>{
  const b=document.createElement('button')
- b.textContent=name;b.onclick=()=>{act=i;t=0;pause(false);sync()}
+ b.textContent=name
+ b.title=name+' · '+dur[i].toFixed(1)+' 秒'
+ b.onclick=()=>selectAction(i)
  $('actions').append(b)
 })
+function syncActions(){
+ if(groupOf(act)>=0)selectedGroup=groupOf(act)
+ for(const [i,b] of Array.from($('categories').children).entries()){
+  b.setAttribute('aria-pressed',i===selectedGroup)
+ }
+ for(const [i,b] of Array.from($('actions').children).entries()){
+  b.hidden=groupOf(i)>=0&&groupOf(i)!==selectedGroup
+ }
+ $('keyPose').hidden=!accents[act]
+ $('cue').textContent=accents[act]?.[1]||playlists[act].length+' 个动作 · '+dur[act].toFixed(1)+' 秒'
+}
+$('keyPose').onclick=()=>{pause(true);t=accents[act][0]/fps;draw()}
+
 const limits=[[0,100],[-15,18],[0,100],[-8,8],[-14,14],[-32,22],[-12,12]]
 $('knobs').innerHTML=['闭眼程度','抬臂角度','下蹲深度','身体前倾','头部点动','远臂摆动','腹片转角（°）'].map((name,i)=>`<label>${name}<output id="v${i}">0</output><input type="range" id="m${i}" min="${limits[i][0]}" max="${limits[i][1]}" value="0"></label>`).join('')
 function sliders(){mods.forEach((v,i)=>{$('v'+i).textContent=v;$('m'+i).value=v});sync()}

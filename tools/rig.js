@@ -2,9 +2,10 @@
 function assemble(m){
  const {blink,wave,q,bob,lean,nod,raise=0,roll=0,travel=0,drop=0,air=0}=m
  const folk=actor().style==='folk'
+ const {extras}=actor()
  const dir=m.flip?-1:1
  const split=$('split').checked,zoom=split?1.03:1.54,dy=split?146:126
- const off=split?{jaw:[0,-42],fist:[-162,2],knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],footL:[-76,73],footR:[62,70],thighL:[-52,33],thighR:[49,32],shinL:[-88,43],shinR:[83,44],farEye:[0,-42],far:[-100,-26],farHand:[-162,2],belly:[-109,47],chest:[44,-26]}:{}
+ const off=split?{laughHead:[0,-42],smileHead:[0,-42],cupL:[-162,2],cupR:[144,62],nearFist:[144,62],jaw:[0,-42],fist:[-162,2],knot:[-140,-22],ribbon:[34,-39],kneeL:[-52,33],kneeR:[49,32],head:[0,-42],upper:[122,-40],fore:[164,30],palm:[144,62],eyes:[-111,0],footL:[-76,73],footR:[62,70],thighL:[-52,33],thighR:[49,32],shinL:[-88,43],shinR:[83,44],farEye:[0,-42],far:[-100,-26],farHand:[-162,2],belly:[-109,47],chest:[44,-26]}:{}
  const map={}
  const loc=([x,y])=>{
   const [u,v]=turn([0,0],[x-160,y-205],roll)
@@ -37,16 +38,23 @@ function assemble(m){
  put('head',neck,head)
  put('jaw',turn(neck,[-19,-31],head),head-(m.jaw||0))
  put('knot',neck,pitch)
- if(actor().ribbon)put('ribbon',chest([189,77]),pitch-6*wave+4*bob+13*q+(m.ribbon||0))
+ if(extras.has('ribbon'))put('ribbon',chest([189,77]),pitch-6*wave+4*bob+13*q+(m.ribbon||0))
  const eye=turn(neck,[-13,-45],head)
  put('eyes',eye,head)
  put('farEye',turn(neck,[-30,-43],head),head)
+ // Swap plates at the neck. A legacy puppet keeps its hinged jaw.
+ const face=m.face&&extras.has(m.face)?m.face:null
+ for(const id of ['head','jaw','eyes','farEye'])map[id][6]=face?0:1
+ for(const id of ['laughHead','smileHead'])if(extras.has(id)){
+   put(id,neck,head)
+   map[id][6]=face===id?1:0
+ }
  // Hinged shutters live inside the eye sockets in local coordinates.
  for(const id of ['lid','farLid'])map[id]=[-20,0,-72*(1-blink),1,1,0]
  const back=chest([131,100]),swing=mods[5]+pitch+wave*7+q*10+bob*1.8+(m.far||0)
  put('far',back,swing)
  const hand=turn(back,[-30,46],swing)
- put('farHand',hand,swing*.67)
+ put('farHand',hand,swing*.67+(m.farPalm||0))
  put('fist',hand,swing*.67)
  map.farHand[6]=m.fist?0:1
  map.fist[6]=m.fist?1:0
@@ -55,9 +63,25 @@ function assemble(m){
  put('upper',sh,ar)
  put('fore',elbow,br)
  put('palm',wrist,br+wave*(folk?34:35)+bob*(folk?14:17)+(m.palm||0))
+ // The front and back palms turn over without moving either rod pin.
+ if(extras.has('cupL')){
+   put('cupL',hand,pitch+(m.leftPalm||0))
+   map.cupL[6]=m.cup?1:0
+   if(m.cup)map.farHand[6]=map.fist[6]=0
+ }
+ if(extras.has('cupR')){
+   put('cupR',wrist,pitch+(m.rightPalm||0))
+   map.cupR[6]=m.cup?1:0
+   map.palm[6]=m.cup?0:1
+ }
+ if(extras.has('nearFist')){
+   put('nearFist',wrist,br)
+   map.nearFist[6]=m.nearFist?1:0
+   map.palm[6]=m.nearFist||map.cupR?.[6]?0:1
+ }
  joints=[[eye,neck,sh,elbow,wrist],[neck,back,hand],[neck,waist,root],[waist,apron]]
  placeLegs(root,pelvis,put,joints,feet)
- map.pool=[travel*zoom,0,0,1,1,0,split?0:.17-air*.0024]
+ map.pool=[(m.poolX??travel)*zoom,0,0,1,1,0,split?0:.17-air*.0024]
  joints=joints.map(row=>row.map(loc))
  return map
 }

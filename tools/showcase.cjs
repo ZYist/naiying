@@ -76,7 +76,8 @@ process.chdir(path.resolve(__dirname,'..'))
     ['upper',0,31,'fore'],['fore',-45,17,'palm'],['far',-30,46,'farHand'],['farHand',0,0,'fist'],
     ['thighL',0,33,'kneeL'],['thighR',0,39,'kneeR'],['kneeL',0,0,'shinL'],['kneeR',0,0,'shinR'],
     ['shinL',0,31,'footL'],['shinR',0,36,'footR'],
-    ['knot',0,0,'stick0'],['farHand',0,0,'stick1'],['palm',0,0,'stick2']
+    ['head',0,0,'laughHead'],['head',0,0,'smileHead'],['farHand',0,0,'cupL'],
+    ['palm',0,0,'cupR'],['palm',0,0,'nearFist'],['knot',0,0,'stick0'],['farHand',0,0,'stick1'],['palm',0,0,'stick2']
    ]
    let worst=0,location=''
    for(let frame=0;frame<Math.round(duration*30);frame++){
@@ -98,7 +99,7 @@ process.chdir(path.resolve(__dirname,'..'))
   },duration)
   console.log('Pin test',errors)
   assert(errors.worst<.01)
-  for(const t of [0,1,5,8.9,12,17,22.4,24.4]){
+  for(const t of [0,1.35,6,10.5,12,14.7,16.9,21.8,24.7,25.4,29.8,32.4,34.9,37,39.7,42,45,48.7,52]){
     await p.evaluate(t=>document.querySelector('svg').setCurrentTime(t),t)
     await p.screenshot({path:'/tmp/scene-'+t+'.jpg',quality:90})
   }

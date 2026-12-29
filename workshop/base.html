@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>奶影工坊 · v1.1</title>
+<title>奶影工坊 · v1.2</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#f4bd6e;--line:#604035;--muted:#d3af8a}
@@ -31,7 +31,16 @@ input{accent-color:var(--gold)}
 .bar{padding:14px 0 12px}.bar .file,.bar button,.bar select{font-size:13px;padding:6px 9px}.bar select{max-width:145px}
 #actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #actions button{padding:10px 5px}
-#actions button:nth-child(10){grid-column:span 2}
+#categories{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 12px;border-bottom:1px solid var(--line)}
+#categories button{border:0;border-radius:0;padding:4px 0 8px;color:var(--muted);background:none}
+#categories [aria-pressed=true]{color:#ffd690;box-shadow:inset 0 -2px var(--gold)}
+#actions button:nth-last-child(-n+6){font-size:13px;padding:7px 3px;color:#edc89e;background:transparent;order:2}
+#actions button:nth-last-child(-n+4){order:1}
+#actions button:nth-last-child(-n+6).active{border-color:var(--gold);color:var(--gold)}
+#actions button:hover,#categories button:hover{color:#fff1d6;background:#624030}
+#cueLine{display:flex;align-items:center;gap:8px;margin-top:12px;min-height:36px}
+#cue{line-height:1.6;letter-spacing:0}
+#keyPose{margin-left:auto;white-space:nowrap;padding:5px 8px;font-size:12px;color:var(--gold)}
 #skins,.check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #skins button{display:flex;text-align:left;align-items:center;gap:9px;padding:8px 10px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
 #skins small{display:block;margin-top:2px}#skins img{width:40px;height:40px;border-radius:100%;background:#fff0c8;object-fit:cover}
@@ -59,7 +68,7 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 @media(max-width:380px){header h1{width:100%}#openShow{margin-left:0}}
 </style></head>
 <body>
-<header><b>影</b><h1>奶影工坊</h1><small>v1.1　/　SVG 皮影戏</small>
+<header><b>影</b><h1>奶影工坊</h1><small>v1.2　/　SVG 皮影戏</small>
 <button class="push" id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
 <main><section class="panel">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" id="stage" aria-label="皮影预览"><g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g></svg>
@@ -78,7 +87,9 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 <div class="tools"><button id="assetOut">保存角色 SVG</button><button id="sample">下载角色样板</button></div>
 <output id="message" aria-live="polite"></output>
 <div class="bar"><h2><small>02</small>动作</h2><small class="push">30 帧 / 秒</small></div>
+<div id="categories" role="group" aria-label="动作分类"></div>
 <div id="actions"></div>
+<div id="cueLine"><small id="cue"></small><button id="keyPose">看定格</button></div>
 <div class="bar"><h2><small>03</small>舞台与拆解</h2></div>
 <div class="check">
 <label><input id="rods" type="checkbox" checked>操纵杆</label><label><input id="drag" type="checkbox" checked>杆尾惯性</label>
@@ -90,12 +101,12 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 <details><summary>素材导入说明</summary><p>角色须符合 naiying-1 骨架规范。下载样板，保留部件 ID 和铆点，修改 data-id、data-name、data-version 后导入。</p><p>背景支持 PNG、JPEG、WebP 和静态 SVG，居中裁切至影窗。点击「保存工坊」可将本次素材和动作打包进一个 HTML。说话只演示口型。</p></details>
 </aside></main>
 <dialog id="theatre" aria-labelledby="playTitle">
- <div class="bar"><h2 id="playTitle">影窗六折</h2><small>奶影与奶花　·　24.2 秒</small>
+ <div class="bar"><h2 id="playTitle">笑满影窗</h2><small>奶影与奶花　·　<span id="showLength"></span></small>
  <button class="push" id="dismiss">返回工坊</button></div>
  <div id="screening"></div>
  <div id="chapters" aria-label="选折"></div>
  <div class="row"><button id="showToggle">暂停</button>
- <input type="range" min="0" max="725" value="0" aria-label="展演进度" id="seekShow">
+ <input type="range" min="0" max="0" value="0" aria-label="展演进度" id="seekShow">
  <output id="showClock"></output>
  <button id="saveShow">保存展演 SVG</button></div>
 </dialog>

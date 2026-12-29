@@ -1,12 +1,12 @@
 // Each cue is [start frame, clip id, optional first frame]. A rest pose
 // fills gaps between actions. The two performers share one 30 fps clock.
 const programme=[
- ['garden','花园相迎',90, [[0,'wave',18],[63,'blink']], [[5,'salute']]],
- ['temple','山路相逢',156, [[0,'walk']], [[9,'walk']]],
- ['pond','荷畔试跳',102, [[1,'jump'],[68,'blink']], [[0,'squat'],[44,'jump']]],
- ['pass','关前失足',120, [[0,'turn'],[78,'blink']], [[18,'fall']]],
- ['study','灯下问答',150, [[0,'talk'],[100,'blink']], [[12,'blink'],[59,'talk']]],
- ['silk','拱手谢幕',108, [[3,'salute']], [[0,'blink'],[22,'salute']]]
+ ['garden','捧腹开场',147, [[0,'laugh',21]], [[0,'laugh',32]]],
+ ['temple','各有步法',270, [[0,'scholar'],[180,'willow']], [[0,'maiden'],[138,'warrior'],[243,'blink']]],
+ ['study','书斋逗趣',300, [[0,'elder'],[198,'talk']], [[0,'sleeves'],[90,'giggle'],[207,'nod'],[267,'blink']]],
+ ['pond','荷畔翻身',306, [[0,'walk'],[148,'jump'],[224,'somersault']], [[0,'run'],[102,'squat'],[177,'pivot'],[264,'startle']]],
+ ['pass','关前过招',306, [[0,'pose'],[72,'punch'],[148,'kick'],[216,'turn']], [[0,'idle'],[73,'dodge'],[162,'hit'],[207,'fall']]],
+ ['silk','笑翻谢幕',279, [[0,'clap'],[90,'wave'],[186,'salute']], [[0,'wave'],[78,'rofl'],[195,'salute']]]
 ]
 const showLength=programme.reduce((n,c)=>n+c[2],0)
 const seconds=showLength/fps
@@ -89,8 +89,8 @@ function composeShow(){
  root.setAttribute('viewBox','0 0 '+W+' 660')
  root.setAttribute('width',W);root.setAttribute('height',660)
  root.setAttribute('role','img')
- element(root,'title',{},'奶影与奶花 · 影窗六折')
- element(root,'desc',{},'两位影偶相迎、同行、试跳、失足、问答，最后抱拳谢幕。六景九个动作，静音循环。')
+ element(root,'title',{},'奶影与奶花 · 笑满影窗')
+ element(root,'desc',{},'奶影和奶花捧腹开场，走台步、抖双袖、过招翻身，最后笑倒谢幕。六景三十个动作，静音循环。')
  $('background').value='garden'
  skin=0;build()
  const defs=$('scene').firstElementChild.cloneNode(true)
@@ -121,7 +121,8 @@ function composeShow(){
   for(const wrap of [layer,caneLayer]){
    const mount=group(wrap,{transform:'scale('+(k?1:-1)+' 1) translate(-450 0)'})
    while(wrap.firstChild!==mount)mount.append(wrap.firstChild)
-   const offsets=programme.flatMap(c=>Array(c[2]).fill((570+(k?1:-1)*(c[0]==='temple'?278:177))+' 0'))
+   const spacing={garden:175,temple:245,study:192,pond:278,pass:140,silk:184}
+   const offsets=programme.flatMap(c=>Array(c[2]).fill((570+(k?1:-1)*spacing[c[0]])+' 0'))
    wrap.setAttribute('transform','translate('+offsets[0]+')')
    animate(wrap,'transform',offsets,'translate')
   }
@@ -166,6 +167,7 @@ function showControls(){
  const modal=$('theatre')
  let movie,wasRunning,raf
  const starts=programme.map((_,i)=>programme.slice(0,i).reduce((n,c)=>n+c[2],0))
+ $('showLength').textContent=seconds.toFixed(1)+' 秒'
  $('seekShow').max=showLength-1
  function refresh(){
   const f=Math.floor(movie.getCurrentTime()*fps)%showLength
@@ -213,6 +215,6 @@ function showControls(){
   else movie.pauseAnimations()
  }
  $('seekShow').oninput=e=>{movie.pauseAnimations();movie.setCurrentTime(e.target.value/fps)}
- $('saveShow').onclick=()=>download('影窗六折.svg',new XMLSerializer().serializeToString(movie))
+ $('saveShow').onclick=()=>download('笑满影窗.svg',new XMLSerializer().serializeToString(movie))
 }
 showControls()

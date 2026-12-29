@@ -7,6 +7,54 @@ const p=await b.newPage({offline:true})
 p.setDefaultTimeout(7000)
 p.on('pageerror',e=>{throw e})
 await p.setContent(fs.readFileSync('index.html','utf8'))
+const motionReport=await p.evaluate(()=>{
+ pause(true)
+ if(act!==9||names[act]!=='捧腹大笑')throw Error('opening clip')
+ const seen=new Set()
+ const groupsMenu=[...$('categories').children],buttons=[...$('actions').children]
+ if(accents.length!==clips.length)throw Error('incomplete pose guide')
+ for(const [index,[title,first,end]] of groups.entries()){
+  groupsMenu[index].click()
+  if(buttons.filter(b=>!b.hidden).length!==end-first+3)throw Error('group controls '+title)
+  for(let i=first;i<end;i++){
+   buttons[i].click();$('keyPose').click()
+   if(buttons[i].hidden||run||act!==i||t*fps>=frames[i]||!$('cue').textContent)throw Error(names[i])
+   seen.add(i)
+  }
+  buttons[clips.length+2+index].click()
+  if(names[act]!==title+'连播'||playlists[act].length!==end-first)throw Error(title)
+ }
+ if(seen.size!==clips.length||playlists[clips.length].length!==clips.length-9)throw Error('missing clip')
+ for(skin of [0,1]){
+  build()
+  const poseAt=(name,f)=>{act=names.indexOf(name);return rig(f/fps)}
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+  const base=poseAt('待机',0)
+  for(let i=9;i<clips.length;i++){
+   const name=names[i],start=poseAt(name,0),end=poseAt(name,frames[i]-1)
+   for(const id of ['head','footL','footR','palm','farHand']){
+    if(distance(start[id],base[id])>.2||distance(end[id],base[id])>1)throw Error(name+' loop '+id)
+   }
+  }
+  for(let f=16;f<147;f++){
+   const m=poseAt('捧腹大笑',f)
+   if(!m.cupL[6]||!m.cupR[6]||m.smileHead[6]+m.laughHead[6]!==1)throw Error('missing swap')
+   if(distance(m.belly,m.cupL)>65||distance(m.belly,m.cupR)>55)throw Error('grip lost '+f)
+  }
+  for(const [a,b] of [[16,21],[30,36],[46,53]]){
+   const gap=f=>{const m=poseAt('拍手叫好',f);return distance(m.cupL,m.cupR)}
+   if(gap(b)>44||gap(a)<gap(b)+22)throw Error('clap '+b)
+  }
+  const inverted=poseAt('翻跟头',30)
+  if(poseAt('踢腿',24).footL[1]>base.footL[1]-75||inverted.head[1]-inverted.torso[1]<190)throw Error('leg or flip')
+  if(poseAt('提脚回身',27).footR[4]>=0||!poseAt('出拳',37).nearFist[6])throw Error('switch')
+  for(let f=22;f<=48;f++)if(distance(poseAt('扭身亮相',f).palm,poseAt('扭身亮相',21).palm)>.01)throw Error('pose drift')
+ }
+ skin=0;build();act=9;t=0;sync()
+ return {actions:seen.size,duration:dur[clips.length+1]}
+})
+console.log('Action groups, markers, staggered hand and foot checks OK',motionReport)
+
 await p.evaluate(()=>{pause(true);act=4;t=1.1;chooseStage('pond')})
 await p.click('#skins button:nth-child(2)')
 assert.deepEqual(await p.evaluate(()=>[actor().id,t,act,$('background').value]),['naihua',1.1,4,'pond'])
@@ -40,7 +88,7 @@ assert.deepEqual(await p.evaluate(()=>[actor().key,$('background').value,act]),[
 console.log('Import, role switching, background images, project round-trip OK')
 for(const index of [0,1,builtins]){
  const {xml,n,id,lag}=await p.evaluate(i=>{
-  skin=i;act=10;t=0;pause(true);build();if(i<2)chooseStage('garden')
+  skin=i;act=clips.length+1;t=0;pause(true);build();if(i<2)chooseStage('garden')
   let lag=0
   for(let f=0;f<frames[act];f+=5){
    $('drag').checked=false;const a=pose(f/30)
@@ -76,6 +124,9 @@ for(const index of [0,1,builtins]){
    ['upper',0,31,'fore'],['fore',-45,17,'palm'],['far',-30,46,'farHand'],
    ['knot',0,0,'stick0'],['farHand',0,0,'stick1'],['palm',0,0,'stick2']
  ]
+ for(const [id,parent] of [['cupL','farHand'],['cupR','palm'],['nearFist','palm'],['laughHead','head'],['smileHead','head']]){
+   if(parts.includes(id))pins.push([parent,0,0,id])
+ }
  if(parts.includes('ribbon'))pins.push(['chest',29,-128,'ribbon'])
  for(let i=0;i<n;i++){
    svg.setCurrentTime(i/30)
@@ -99,7 +150,7 @@ for(const index of [0,1,builtins]){
    }
  }
  const check=(i,id)=>{svg.setCurrentTime(i/30);return matrix(id)}
- const off=n-561
+ const off=192
  if(check(off+20,'footR').e>=check(off,'footR').e-70)throw Error('step')
  if(check(off+144+37,'head').a>=0)throw Error('turn')
  if(check(off+222+28,'footR').f>check(off,'footR').f-80)throw Error('jump')
@@ -108,6 +159,15 @@ for(const index of [0,1,builtins]){
  if(gap(origin(matrix('palm')),origin(matrix('fist')))>44)throw Error('salute')
  check(off+471+45,'head')
  if(Math.abs(matrix('jaw').b-matrix('head').b)<.4)throw Error('jaw')
+ if(parts.includes('laughHead')){
+   const visible=id=>+getComputedStyle(document.getElementById(id)).opacity>0
+   check(753+21,'head')
+   if(!visible('laughHead')||visible('head')||visible('jaw')||!visible('cupL')||!visible('cupR'))throw Error('laugh plates')
+   const y=matrix('head').f
+   if(check(753+62,'head').f<y+40)throw Error('missing fold')
+   check(753+153,'head')
+   if(!visible('head')||visible('laughHead')||visible('smileHead'))throw Error('head restore')
+ }
  return worst
 },n)
  console.log(id,n,'frames, max transform or pin error',error,'peak lag',lag)

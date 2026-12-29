@@ -1,48 +1,59 @@
-# 奶影工坊 v1.1
+# 奶影工坊 v1.2
 
-用一个离线 HTML 排演皮影戏。挑一副影偶，换一幅幕景，再把动作导出成能在浏览器里循环播放的 SVG。
+一张影窗，两副影偶，六幅幕景。打开离线 HTML，给奶影和奶花排一段皮影戏，再导出能循环播放的 SVG。
 
-**[下载工坊与素材包](https://github.com/ZYist/naiying/raw/downloads/naiying-studio-v1.1.zip)**　·　[正式发布页](https://github.com/ZYist/naiying/releases/tag/studio/v1.1)　·　[角色 SVG 规范](characters/FORMAT.md)　·　[MIT 许可](LICENSE)
+**[下载离线工坊与素材包](https://github.com/ZYist/naiying/raw/downloads/naiying-studio-v1.2.zip)**　·　[版本记录](https://github.com/ZYist/naiying/releases/tag/studio/v1.2)　·　[动作谱与参考](ACTIONS.md)　·　[角色 SVG 规范](characters/FORMAT.md)　·　[MIT 许可](LICENSE)
 
-[![《影窗六折》自动循环展演。左侧奶影，右侧奶花，从花园相迎到拱手谢幕。](showcase.svg)](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)
+[![《笑满影窗》双人皮影戏。左边的奶影和右边的奶花一起捧腹大笑。](showcase.svg)](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)
 
-**《影窗六折》**　左边是奶影，右边是奶花。两人花园相迎，结伴过山，到了城关却有一位脚下一滑。看看是谁先站稳，又是谁先作揖。
+**《笑满影窗》**　奶影刚笑弯了腰，奶花又仰起了头。两人好不容易站稳，便要比一比谁的台步更稳，谁的跟头翻得更好。
 
-[单独播放 SVG](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)　·　[观看同版 MP4](https://github.com/ZYist/naiying/raw/downloads/naiying-showcase-v1.1.mp4)　·　[六套幕景一览](stage/gallery.jpg)
+[单独播放 SVG](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)　·　[观看同版 MP4](https://github.com/ZYist/naiying/raw/downloads/naiying-showcase-v1.2.mp4)　·　[六景图录](stage/gallery.jpg)　·　[新增动作定格图](actions.jpg)
 
-全片 24.2 秒，静音循环。若当前页面只显示首帧，可在浏览器中单独打开 SVG，或播放 MP4。
+全片 53.6 秒，静音循环。页面只显示首帧时，可以在浏览器中单独打开 SVG，或播放 MP4。
 
-## 先看戏，再动手
+## 先看一笑
 
-1. **打开工坊。** 解压下载包，用新版 Chrome 或 Edge 打开 `index.html`。角色、场景和播放器都在文件里，可断网使用。
-2. **看双人展演。** 点击顶部「双人展演」，可直接跳到任意一折、暂停或保存整出戏的 SVG。返回工坊时会保留原有的角色、幕景和编辑进度。
-3. **排一个动作。** 试试「奶花」＋「云山古寺」＋「抱拳」。暂停在两手相合处，再换成奶影，就能在同一帧对照两套造型。点「导出动态 SVG」保存表演。
+1. 解压下载包，用新版 Chrome 或 Edge 打开 `index.html`。角色、幕景和播放器都在文件里，可断网使用。
+2. 默认播放「捧腹大笑」。按「看定格」停在第 22 帧，换成奶花，手的位置和时间点都会保留。调到 0.25 倍速，看两手如何扣腹、仰笑后怎样弯腰、屈膝和回弹。
+3. 选「身段」后点「身段连播」，比较四种台步。按「导出动态 SVG」可保存一个动作或整组连播。
+4. 顶部「双人展演」播放预先编排的两条动作轨道。可以跳折、暂停或保存整出戏的 SVG。返回工坊时会保留单人编辑进度。
 
-双人展演使用预先编排的两条动作轨道。日常编辑区一次操纵一副影偶，可单独播放一个动作，也可连播六个新动作或全部九个动作。
+## 30 个动作
+
+| 分组 | 动作 | 连播 |
+| --- | --- | ---: |
+| 笑场 | 捧腹大笑、捂嘴偷笑、拍手叫好、点头、吓一跳、笑翻在地 | 19.0 秒 |
+| 基础 | 眨眼、挥手、下蹲、走路、转身、跳跃、摔倒、抱拳、说话 | 25.1 秒 |
+| 通用 | 待机、奔跑、后闪、出拳、踢腿、受击 | 14.4 秒 |
+| 身段 | 文生徐步、花旦掐腰、老生登场、武生疾步、风摆柳、扭身亮相、提脚回身、双袖抖、翻跟头 | 33.3 秒 |
+
+[奶影与奶花同步对照](compare.mp4)用同一幅花园幕景演示 21 个新动作，时长 66.7 秒。「全部连播」含 30 个动作，时长 91.8 秒。说话只演示下颌、眨眼与手势。
+
+想自己排戏，先看[动作谱](ACTIONS.md)。里面有每个新动作的定格帧、重拍和收势，以及三家像素素材库和冀东等地皮影表演资料的出处。各组的时间由工坊按每秒 30 帧编排。
 
 ## 六折节目单
 
 | 起点 | 折目 | 幕景 | 奶影 | 奶花 |
 | ---: | --- | --- | --- | --- |
-| 0.0 秒 | 花园相迎 | [花园戏台](stage/backdrops/garden.svg) | 挥手、眨眼 | 抱拳回礼 |
-| 3.0 秒 | 山路相逢 | [云山古寺](stage/backdrops/temple.svg) | 先迈步 | 随后动身 |
-| 8.2 秒 | 荷畔试跳 | [荷塘月色](stage/backdrops/pond.svg) | 起跳、眨眼 | 下蹲、跟跳 |
-| 11.6 秒 | 关前失足 | [边关落日](stage/backdrops/pass.svg) | 提身转面 | 滑倒、回弹、起身 |
-| 15.6 秒 | 灯下问答 | [书斋灯火](stage/backdrops/study.svg) | 先开口 | 眨眼、接话 |
-| 20.6 秒 | 拱手谢幕 | [素绢影窗](stage/backdrops/silk.svg) | 抱拳俯身 | 稍后回礼 |
-
-**想看动作细节？** [六个新动作同步对比](compare.mp4)用同一幅花园幕景，让两个角色同时走路、转身、跳跃、摔倒、抱拳、说话。片长 18.7 秒。加上眨眼、挥手和下蹲，工坊里的「全部连播」共 25.1 秒。说话只演示下颌、眨眼与手势，没有配音。
+| 0.0 秒 | 捧腹开场 | [花园戏台](stage/backdrops/garden.svg) | 仰头大笑 | 错开半拍弯腰再笑 |
+| 4.9 秒 | 各有步法 | [云山古寺](stage/backdrops/temple.svg) | 文生徐步、风摆柳 | 花旦掐腰、武生疾步、眨眼 |
+| 13.9 秒 | 书斋逗趣 | [书斋灯火](stage/backdrops/study.svg) | 老生登场、说话 | 双袖抖、捂嘴偷笑、点头、眨眼 |
+| 23.9 秒 | 荷畔翻身 | [荷塘月色](stage/backdrops/pond.svg) | 走路、跳跃、翻跟头 | 奔跑、下蹲、提脚回身、吓一跳 |
+| 34.1 秒 | 关前过招 | [边关落日](stage/backdrops/pass.svg) | 扭身亮相、出拳、踢腿、转身 | 待机、后闪、受击、摔倒 |
+| 44.3 秒 | 笑翻谢幕 | [素绢影窗](stage/backdrops/silk.svg) | 拍手叫好、挥手、抱拳 | 挥手、笑翻在地、抱拳 |
 
 <details>
-<summary>展开查看两套影偶的动作定格与骨架说明</summary>
+<summary>查看六组动作定格和骨架说明</summary>
 
-![奶影与奶花的六组动作定格](comparison.jpg)
+![捧腹、笑翻、奔跑、踢腿、风摆柳与翻跟头](comparison.jpg)
 
-胸片、腰片和腹片以固定铆点相接。下蹲时膝盖弯折，皮片互相遮挡，各段长度保持不变。转身时整副影偶翻面。三根操纵杆分别连接颈根和双腕，杆尾根据过去十帧的转角回摆。
+胸片、腰片和腹片绕固定铆点旋转，通过遮挡交代屈身和起伏。笑脸、浅笑、捧腹掌和拳片与原头片或腕点共轴。膝盖真实弯折，肢段长度保持不变。转身时整副影偶翻面。三根操纵杆分别连接颈根和双腕，杆尾根据过去十帧的转角回摆。
 
 在「舞台与拆解」中打开「显示骨骼」和「三签连接点」，用「−1 帧」与「+1 帧」查看动作。也可以关闭「杆尾惯性」对照。导出整副影偶前，请关闭「拆解部件」。
 
 </details>
+
 
 ## 导入和保存
 
@@ -56,14 +67,14 @@
 
 ## 角色版本与指令
 
-[奶影 v1.1](characters/naiying/1.1.svg) 保留黄身白肚和亮相时的停顿。[奶花 v1.1](characters/naihua/1.1.svg) 带有镂花腹片、石绿护腕和飘带。工坊、角色资产和骨架规范分别管理版本。同一个角色的多个版本可同时导入。
+[奶影 v1.2](characters/naiying/1.2.svg) 保留黄身白肚和亮相时的停顿。[奶花 v1.2](characters/naihua/1.2.svg) 带有镂花腹片、石绿护腕和飘带。工坊、角色资产和骨架规范分别管理版本。同一个角色的多个版本可同时导入。
 
-将这段指令粘贴到「动作指令 · JSON」，点击「载入指令」，即可让奶花在古寺前以半速抱拳。
+将这段指令粘贴到「动作指令 · JSON」，点击「载入指令」，即可让奶花在古寺前以半速捧腹大笑。
 
 ```json
 {
-  "actor": "naihua@1.1",
-  "action": "抱拳",
+  "actor": "naihua@1.2",
+  "action": "捧腹大笑",
   "scene": "temple",
   "land": true,
   "speed": 0.5,
@@ -93,6 +104,7 @@ npm test
 
 ```sh
 node tools/gallery.cjs
+node tools/atlas.cjs
 bash tools/make.sh naiying garden
 bash tools/make.sh naihua garden
 bash tools/compare.sh garden

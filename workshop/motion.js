@@ -47,12 +47,39 @@ function classic(a,f,folk){
 const clips=[
  ['眨眼','blink',42],['挥手','wave',78],['下蹲','squat',72],
  ['走路','walk',144],['转身','turn',78],['跳跃','jump',66],
- ['摔倒','fall',99],['抱拳','salute',84],['说话','talk',90]
+ ['摔倒','fall',99],['抱拳','salute',84],['说话','talk',90],
+ ['捧腹大笑','laugh',162],['捂嘴偷笑','giggle',78],['拍手叫好','clap',84],
+ ['点头','nod',60],['吓一跳','startle',72],['笑翻在地','rofl',114],
+ ['待机','idle',96],['奔跑','run',99],['后闪','dodge',66],
+ ['出拳','punch',66],['踢腿','kick',60],['受击','hit',45],
+ ['文生徐步','scholar',177],['花旦掐腰','maiden',135],['老生登场','elder',195],
+ ['武生疾步','warrior',105],['风摆柳','willow',84],['扭身亮相','pose',69],
+ ['提脚回身','pivot',87],['双袖抖','sleeves',81],['翻跟头','somersault',66]
 ]
-const playlists=clips.map((_,i)=>[i]).concat([[3,4,5,6,7,8],clips.map((_,i)=>i)])
-const names=clips.map(c=>c[0]).concat(['新动作连播','全部连播'])
+const groups=[
+ ['笑场',9,15],['基础',0,9],['通用',15,21],['身段',21,30]
+]
+const range=(start,end)=>clips.map((_,i)=>i).slice(start,end)
+const playlists=clips.map((_,i)=>[i]).concat([range(9),range(0)],groups.map(([,a,b])=>range(a,b)))
+const names=clips.map(c=>c[0]).concat(['新动作连播','全部连播'],groups.map(([name])=>name+'连播'))
 const frames=playlists.map(list=>list.reduce((n,i)=>n+clips[i][2],0))
 const dur=frames.map(n=>n/fps)
+// One representative frame and a viewing cue for each button.
+const accents=[
+ [12,'眼皮合上，头跟着轻点。'],[41,'掌先扬起，再由腕子带出回摆。'],[34,'脚底不挪，屈膝下沉。'],
+ [25,'左右换脚，前行后翻面折返。'],[36,'提身换面，站稳再回头。'],[28,'沉膝借力，最高处收脚。'],
+ [45,'脚下一滑，后背触地再弹起。'],[40,'掌覆拳，合手后才躬身。'],[45,'下颌开合，配合抬手。'],
+ [21,'先捧腹，再仰头三笑。弯腰缓一口又笑。'],[27,'掌掩嘴角，肩头跟着轻颤。'],[37,'双掌相迎，连拍三下。'],
+ [17,'先抬头，再一重一轻点两下。'],[16,'骤然后仰，抬脚定住。'],[47,'笑倒在地，两脚交替蹬动。'],
+ [32,'不挪脚，用胸片轻摆带出呼吸。'],[10,'蹬地短暂腾空，摆臂折返。'],[16,'屈膝后撤，再蹬地回到原位。'],
+ [36,'两次直拳，第二次多停一拍。'],[24,'单足站稳，抬膝弹腿。'],[9,'后仰急停，再屈膝卸力。'],
+ [35,'缓步轻摆双臂，抬头收步。'],[15,'一手掐腰，小步晃肩。'],[89,'躬身走迟步，停住点两次头。'],
+ [14,'上身挺直，快步急停。'],[25,'腰先摆，胸、头和两手依次跟上。'],[30,'先沉后提，展臂后定住身形。'],
+ [26,'先提一脚，再带动整副影偶回身。'],[21,'两次一组，腕子比肘晚两帧。'],[30,'团身翻一周，落地屈膝收势。']
+]
+function groupOf(i){
+ return i>=clips.length+2?i-clips.length-2:groups.findIndex(([,a,b])=>i>=a&&i<b)
+}
 function clipAt(frame){
  const list=playlists[act]
  for(const a of list){
@@ -61,6 +88,47 @@ function clipAt(frame){
  }
  const a=list[list.length-1]
  return [a,clips[a][2]-1]
+}
+// Fast attack and a slower release give each chuckle a distinct stop.
+function pulses(f,peaks){
+ return Math.max(...peaks.map(p=>smooth(1-Math.abs(f-p)/(f<p?3:6))))
+}
+function laugh(m,wide){
+ m.face=wide?'laughHead':'smileHead'
+ m.blink=1
+ m.jaw=wide?35:16
+}
+// Four changes of support, including the closing half-step. Advance in
+// world coordinates, then subtract the centre so the planted ankle stays put.
+function crossing(m,f,{start,step,stride,lift,flight=0}){
+ const s=clamp((f-start)/(step*4))*4
+ const foot=(i)=>smooth(s-i)
+ const left=-stride*(foot(0)+2*foot(2)),right=-stride*(2*foot(1)+foot(3))
+ const x=(left+right)/2,phase=s%1,wave=Math.sin(pi*s)
+ const toe=Math.sin(pi*phase)
+ m.feet={L:[left-x,0,0],R:[right-x,0,0]}
+ const passing=m.feet[Math.floor(s)%2?'R':'L']
+ passing[1]=-lift*toe
+ passing[2]=-toe*21*Math.cos(phase*pi)
+ m.travel=x
+ m.air=flight*toe*toe
+ return {x,wave,toe}
+}
+// The two passes are mirrored across the midpoint of the feet. The cut
+// takes place while both ankles are clear of the floor.
+function passes(m,f,style){
+ const {step,start,stride}=style
+ const span=step*4,half=span+12
+ const returning=f>=start+half-6&&f<start+2*half-6
+ const finished=f>=start+2*half-6
+ const phase=crossing(m,finished?0:f-(returning?half:0),style)
+ const turn=Math.min(...[1,2].map(n=>Math.abs(f-(start+n*half-6))))
+ const hop=smooth(1-turn/6)
+ m.flip=returning
+ if(returning)m.travel=20-stride*3-phase.x
+ m.air+=hop*12
+ m.blink=hop**3
+ return {...phase,hop}
 }
 function track(time){
  const [a,f]=clipAt(Math.floor(time*fps+1e-6))
@@ -175,6 +243,321 @@ function track(time){
   m.palm=6*Math.sin(f*.45)
   m.lean=-2*(S(6,16)-S(75,86))
   m.blink=B([[0,0],[26,0],[28,1],[31,0],[52,0],[54,1],[57,0]])
+  break
+ }
+ case 9:{
+  // Take a breath, three short laughs, fold at the waist, then relapse.
+  // The two hands briefly part as the chest opens and meet on the downbeat.
+  const hold=S(2,12)-S(146,160)
+  const arch=B([[0,0],[11,-.34],[14,-.34],[21,1],[51,1],[63,-.26],[82,-.26],[91,.9],[119,.88],[127,-.37],[136,.36],[145,.36],[158,0]])
+  const fold=B([[0,0],[49,0],[62,1],[68,.87],[73,1],[78,.95],[90,0],[116,0],[126,.58],[134,0]])
+  const ha=pulses(f,[20,32,43,61,72,90,101,110,125,135,143])
+  m.cup=f>=7&&f<154
+  m.q=.13*hold+.57*fold+.115*ha
+  m.lean=arch*9-14*fold-2.5*ha
+  m.bend=3*arch-4*fold+ha*2
+  m.nod=(16*arch-14*fold+ha*8)*gain
+  m.far=-11*hold-10*m.q+3*ha-2*fold
+  m.arm=-36*hold-13*ha+4*fold
+  m.fore=-10*hold+6*ha-6*fold
+  m.leftPalm=-6*hold+10*fold
+  m.rightPalm=9*hold-16*fold
+  m.ribbon=-18*arch+19*fold+ha*11
+  if(f>=16&&f<147)laugh(m,ha>.34||arch>.65&&f<27)
+  else m.blink=B([[0,0],[8,0],[13,1],[15,1],[16,0],[146,0],[147,1],[150,0]])
+  break
+ }
+ case 10:{
+  // A stifled laugh behind the hand. Hold the wrist over the mouth.
+  const cover=B([[0,0],[6,-.035],[16,1],[60,1],[73,0]])
+  const ha=pulses(f,[20,29,39,53])
+  m.arm=cover*165
+  m.fore=cover*41+ha*3
+  m.palm=-cover*13
+  m.far=-9*cover
+  m.q=.12*cover+.09*ha
+  m.lean=-3*cover-ha*2
+  m.nod=-5*cover+4*ha
+  m.ribbon=ha*7
+  if(f>=16&&f<59)laugh(m,false)
+  break
+ }
+ case 11:{
+  const up=S(3,14)-S(68,81)
+  const hit=B([[0,0],[16,0],[21,1],[23,1],[30,0],[36,1],[38,1],[46,0],[53,1],[55,1],[63,0],[67,.48],[75,0]])
+  m.cup=f>=9&&f<76
+  m.arm=up*23+hit*47
+  m.fore=up*36-hit*22
+  m.leftPalm=-64*up
+  m.rightPalm=64*up
+  m.far=up*40-hit*4
+  m.q=.12*hit
+  m.nod=up*5+hit*6
+  m.lean=up*3-hit*5
+  m.jaw=hit*19
+  m.blink=pulses(f,[22,54])
+  m.ribbon=hit*9
+  break
+ }
+ case 12:{
+  const yes=B([[0,0],[7,-.27],[11,-.27],[16,1],[19,1],[25,-.12],[30,-.12],[36,.87],[41,.87],[50,-.08],[56,0]])
+  m.nod=-23*yes
+  m.bend=-4*yes
+  m.lean=-2*yes
+  m.arm=-5*yes
+  m.blink=pulses(f,[16,37])
+  m.ribbon=8*yes
+  break
+ }
+ case 13:{
+  // Double take, recoil with palms up, hold, glance back and settle.
+  const shock=B([[0,0],[8,-.2],[11,-.2],[16,1],[20,.84],[34,.84],[39,1],[44,.84],[49,.84],[61,0],[65,-.05],[70,0]])
+  const recoil=clamp(shock)
+  m.q=B([[0,0],[10,.21],[16,0],[21,.16],[35,.16],[39,.03],[47,.14],[57,.29],[65,0]])
+  m.lean=shock*13
+  m.nod=shock*8
+  m.bend=shock*4
+  m.arm=shock*88
+  m.fore=shock*63
+  m.palm=shock*33
+  m.far=shock*83
+  m.jaw=recoil*35
+  m.feet={L:[-17*recoil,-19*recoil,16*recoil]}
+  m.blink=pulses(f,[10,42,58])
+  m.ribbon=-21*shock
+  break
+ }
+ case 14:{
+  // Belly laugh tips the whole puppet backwards. Alternate heel kicks
+  // around a grounded back before rolling back onto both soles.
+  const roll=B([[0,0],[9,0],[16,12],[21,10],[32,89],[37,74],[42,88],[49,83],[58,89],[66,82],[73,88],[81,77],[86,83],[95,0]])
+  const a=roll*rad,k=roll/90,hold=S(0,10)-S(93,110)
+  const ha=pulses(f,[13,21,34,44,54,63,74,84])
+  const kick=S(26,34)-S(80,94)
+  const bicycle=kick*Math.sin((f-32)*pi/10)
+  m.roll=roll
+  m.drop=84-Math.max(40*Math.sin(a)+84*Math.cos(a),62*Math.sin(a)-25*Math.cos(a))
+  m.travel=-51*k
+  m.feet={L:[-22*kick+16*bicycle,-16*kick-13*bicycle,22*bicycle],
+          R:[-12*kick-17*bicycle,-18*kick+14*bicycle,-21*bicycle]}
+  m.q=B([[0,0],[8,.22],[15,0],[85,0],[96,.81],[99,.81],[109,0]])
+  m.nod=9*hold-23*k+ha*7
+  m.cup=f>=6&&f<101
+  m.far=-11*hold-10*m.q
+  m.arm=-36*hold-5*ha
+  m.fore=-11*hold+5*ha
+  m.ribbon=-roll*.92
+  if(f>=10&&f<98)laugh(m,ha>.22||f<26)
+  break
+ }
+ case 15:{
+  // Rest at the mark: sway around the waist pin and shift the gaze.
+  const breath=Math.sin(2*pi*f/48),look=B([[0,0],[17,0],[27,1],[56,1],[65,0]])
+  m.nod=2*breath+6*look
+  m.bend=1.2*breath
+  m.arm=3*breath
+  m.fore=2*breath-6*look
+  m.q=.035*(1-Math.cos(2*pi*f/48))
+  m.blink=pulses(f,[17,67,76])
+  m.ribbon=4*breath
+  break
+ }
+ case 16:{
+  const {wave:w,toe,hop}=passes(m,f,{start:5,step:8,stride:36,lift:25,flight:10})
+  const go=S(0,7)-S(87,96)
+  m.lean=-10*go+3*hop
+  m.q=.35*go*(1-toe)+.14*hop
+  m.nod=7*go+5*toe
+  m.arm=(23*go+54*w)*gain
+  m.fore=36*go+24*w
+  m.far=-(54*w+7*go)
+  m.ribbon=13*go-11*toe
+  break
+ }
+ case 17:{
+  const back=S(10,21)-S(38,54)
+  const hop=Math.max(0,1-((f-15.5)/5.5)**2,1-((f-46)/8)**2)
+  m.travel=82*back
+  m.air=24*hop
+  m.q=B([[0,0],[8,.46],[12,0],[20,0],[24,.6],[29,.36],[37,.36],[41,0],[53,0],[56,.26],[62,0]])
+  m.lean=10*back+4*hop-8*m.q
+  m.nod=-12*back
+  m.arm=55*back+32*hop
+  m.fore=52*back+12*hop
+  m.far=37*hop-30*back
+  m.feet={L:[-12*hop,-14*hop,10*hop],R:[8*hop,-6*hop,-19*hop]}
+  m.ribbon=-16*back+hop*10
+  break
+ }
+ case 18:{
+  const guard=S(0,9)-S(49,62)
+  const strike=B([[0,0],[12,0],[16,1],[19,1],[24,0],[31,0],[35,1],[40,1],[46,0]])
+  m.nearFist=f>=5&&f<57
+  m.fist=m.nearFist&&strike<.55
+  m.arm=-31*guard+120*strike
+  m.fore=58*guard-36*strike
+  m.far=52*guard-61*strike
+  m.lean=5*guard-15*strike
+  m.q=.21*guard+.11*strike
+  m.nod=13*strike
+  m.ribbon=12*strike
+  m.jaw=20*strike
+  break
+ }
+ case 19:{
+  const guard=S(0,10)-S(42,58)
+  const lift=B([[0,0],[8,0],[15,1],[34,1],[44,0]])
+  const hit=B([[0,0],[18,0],[22,1],[28,1],[35,0]])
+  m.feet={L:[-8*lift-42*hit,-31*lift-25*hit,8*lift+54*hit]}
+  m.lean=4*lift+9*hit
+  m.q=.08*lift+.36*(guard-lift)
+  m.nod=-11*hit
+  m.arm=49*guard-71*hit
+  m.fore=48*guard-12*hit
+  m.far=48*lift+14*hit
+  m.ribbon=-14*hit
+  break
+ }
+ case 20:{
+  // Impact is on frame 8. Two frames of stillness before the recoil.
+  const recoil=B([[0,0],[6,0],[8,1],[10,1],[18,.44],[22,.47],[32,-.13],[42,0]])
+  m.lean=13*recoil
+  m.bend=9*recoil
+  m.q=B([[0,0],[10,0],[17,.61],[23,.58],[33,.2],[42,0]])
+  m.nod=16*recoil-16*m.q
+  m.arm=-50*recoil
+  m.fore=-29*recoil
+  m.far=64*recoil
+  m.jaw=27*clamp(recoil)
+  m.blink=S(6,8)-S(18,23)
+  m.ribbon=-32*recoil+18*m.q
+  break
+ }
+ case 21:case 22:case 23:case 24:{
+  // Jidong role types: same four transfers of weight, different carriage.
+  const [step,stride,lift]=[[17,21,8],[12,16,14],[19,12,7],[8,30,16]][a-21]
+  const end=10+4*step,hold=S(0,10)-S(end*2+9,end*2+18)
+  const home=f>=end+9
+  const u=home?end*2+9-f:f
+  const {wave:w,toe}=crossing(m,u,{start:10,step,stride,lift})
+  const bow=pulses(f,[end+3,end+13])
+  if(a===21){
+   m.arm=20*w*gain+9*hold
+   m.fore=10*w+12*hold
+   m.far=-23*w
+   m.nod=4*hold+2*toe
+   m.lean=-2*hold
+   m.ribbon=6*w
+  }else if(a===22){
+   m.arm=-56*hold
+   m.fore=-30*hold
+   m.palm=-48*hold
+   m.far=31*hold-27*w
+   m.lean=6*w
+   m.bend=-10*w
+   m.nod=-9*hold+7*w
+   m.ribbon=12*w
+  }else if(a===23){
+   m.lean=-11*hold
+   m.q=.27*hold+.09*toe
+   m.arm=18*hold+14*w
+   m.fore=16*hold+8*w
+   m.far=21*w
+   m.nod=-13*bow+3*hold
+   m.blink=bow
+   m.ribbon=4*w
+  }else{
+   m.lean=-4*hold
+   m.arm=44*w+25*hold
+   m.fore=26*w+35*hold
+   m.far=-42*w
+   m.nod=7*hold
+   m.q=.17*toe
+   m.nearFist=hold>.6
+   m.fist=m.nearFist&&w<-.32
+   m.ribbon=11*w
+  }
+  break
+ }
+ case 25:{
+  const sway=B([[0,0],[10,-.47],[24,1],[30,1],[46,-1],[51,-1],[66,.55],[79,0]])
+  const echo=B([[0,0],[16,-.47],[30,1],[36,1],[52,-1],[57,-1],[72,.55],[83,0]])
+  const open=S(0,17)-S(65,82)
+  m.lean=9*sway
+  m.bend=-12*echo
+  m.nod=14*echo
+  m.arm=42*open+41*sway
+  m.fore=37*open+32*echo
+  m.palm=24*echo
+  m.far=36*open-51*sway
+  m.q=.27*(open-Math.abs(sway))
+  m.ribbon=24*echo
+  break
+ }
+ case 26:{
+  const show=B([[0,0],[8,-.18],[12,-.18],[18,1],[21,.94],[49,.94],[53,1],[67,0]])
+  m.arm=114*show
+  m.fore=56*show
+  m.palm=-10*show
+  m.far=23*show
+  m.q=B([[0,0],[10,.55],[17,0],[21,.16],[49,.16],[56,.27],[67,0]])
+  m.lean=6*show-9*m.q
+  m.bend=-11*show
+  m.nod=15*show
+  m.ribbon=22*show+13*pulses(f,[21,56])
+  m.blink=pulses(f,[11,56])
+  break
+ }
+ case 27:{
+  const lift=B([[0,0],[7,0],[16,1],[29,1],[38,0],[51,0],[59,1],[72,1],[82,0]])
+  const turn=Math.min(Math.abs(f-26),Math.abs(f-68))
+  const hop=smooth(1-turn/6)
+  m.flip=f>=26&&f<68
+  m.travel=m.flip?60:0
+  m.feet={L:[-14*lift,-30*lift,24*lift],R:[0,0,0]}
+  m.air=13*hop
+  m.arm=61*lift
+  m.fore=31*lift+29*hop
+  m.far=-42*lift
+  m.lean=5*lift
+  m.nod=11*lift-18*hop
+  m.blink=hop**3
+  m.ribbon=18*lift-27*hop
+  break
+ }
+ case 28:{
+  const high=S(4,15)-S(63,79)
+  const flick=pulses(f,[20,28,49,57])
+  const wrist=pulses(f,[22,30,51,59])
+  m.arm=61*high+19*flick
+  m.fore=43*high+23*flick
+  m.palm=44*wrist-24*flick
+  m.far=42*high+23*flick
+  m.farPalm=57*wrist
+  m.q=.23*high-.12*flick
+  m.nod=8*flick-3*high
+  m.jaw=21*wrist
+  m.ribbon=-14*wrist
+  break
+ }
+ case 29:{
+  // Rotate around the waist, not the hip. The shadow stays on the ground.
+  const v=clamp((f-15)/30),air=4*v*(1-v),fold=Math.sin(pi*v)**2
+  const roll=-360*smooth(v),r=roll*rad
+  m.roll=roll
+  m.travel=-55*Math.sin(r)
+  m.drop=55*(Math.cos(r)-1)
+  m.air=54*air
+  m.poolX=0
+  m.q=B([[0,0],[10,.84],[13,.84],[16,0],[44,0],[48,.93],[52,.85],[60,0]])
+  m.feet={L:[-18*fold,-24*fold,25*air],R:[4*fold,-27*fold,-35*air]}
+  m.lean=-7*m.q
+  m.nod=-21*fold
+  m.arm=96*air
+  m.fore=57*air
+  m.far=79*air
+  m.ribbon=-38*air
+  m.blink=fold
   break
  }
  }
