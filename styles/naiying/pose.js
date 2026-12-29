@@ -1,0 +1,62 @@
+const skins=[['奶影']],names=['眨眼','挥手','下蹲','连播'],dur=[1.4,2.6,2.4,6.4]
+let skin=0,act=3,t=0,run=true,mods=[0,0,0,0,0,0,0],last=0,joints=[]
+const pivots={torso:[160,205],head:[157,77],eyes:[144,32],palm:[138,149],farHand:[101,146],footL:[150,258],footR:[190,270]}
+const transform=(x,y,r,sy,sx,sk)=>'translate('+x+' '+y+') rotate('+r+') skewX('+sk+') scale('+sx+' '+sy+')'
+const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x))
+// Timing in frames at 30 fps. Matching consecutive values hold a pose.
+function beat(f,keys){
+ for(let i=1;i<keys.length;i++){
+ const [a,x]=keys[i-1],[b,y]=keys[i]
+ if(f<=b)return x+(y-x)*smooth((f-a)/(b-a))
+ }
+ return keys.at(-1)[1]
+}
+function track(time){
+ const a=act===3?(time<1.4?0:time<4?1:2):act
+ const f=(time-(act===3?[0,1.4,4][a]:0))*30
+ const B=keys=>beat(f,keys)
+ let blink=0,wave=0,q=0,bob=0,lean=0,nod=0,raise=0,depth=0
+ if(a===0){
+ blink=B([[0,0],[9,0],[11,1],[13,1],[16,0],[25,0],[27,1],[29,1],[31,0]])
+ nod=B([[0,0],[5,0],[8,3],[12,-6],[15,1],[18,0],[24,0],[28,-4],[32,7],[35,5],[39,5],[42,0]])
+ lean=B([[0,0],[6,0],[12,-1.3],[16,0],[28,-1],[32,2],[38,2],[42,0]])
+ depth=B([[0,0],[9,.1],[14,0],[27,.32],[31,0]])
+ }else if(a===1){
+ wave=B([[0,0],[5,-.055],[9,-.055],[14,.71],[17,1.05],[20,1],[32,1],[37,.955],[43,1],[60,1],[63,1.04],[70,.04],[72,-.03],[76,0]])
+ bob=B([[0,0],[10,0],[16,.94],[19,.55],[28,.55],[32,-1.1],[34,-.93],[37,-.93],[41,1.1],[43,.97],[46,.97],[50,-1],[52,-.82],[54,-.82],[58,.68],[61,.45],[64,.45],[71,0]])
+ lean=B([[0,0],[6,-2.5],[9,-2.5],[17,3],[20,1.65],[29,1.65],[35,-.5],[43,2],[52,.25],[57,2.4],[63,2.4],[71,-1.6],[76,0]])
+ nod=B([[0,0],[6,-4],[10,-4],[15,7],[19,4],[28,4],[34,1],[41,5],[51,0],[57,7],[63,7],[71,-3],[76,0]])
+ raise=B([[0,0],[8,2],[16,-4],[19,-2],[61,-2],[70,3],[76,0]])
+ depth=B([[0,0],[9,.25],[13,1],[18,0],[29,0],[33,.32],[37,0],[48,.36],[53,0],[64,0],[68,1],[73,0]])
+ }else{
+ q=B([[0,0],[8,0],[13,.29],[16,.29],[22,1],[25,.93],[28,.99],[40,.99],[43,1],[49,.42],[51,.42],[56,0],[60,.09],[65,0]])
+ lean=B([[0,0],[7,2],[12,-3],[16,-3],[22,-8],[26,-5],[30,-6],[40,-6],[44,-8],[50,-3],[56,2.4],[60,-.9],[65,0]])
+ nod=B([[0,0],[7,4],[13,-2],[16,-2],[23,-4],[27,7],[30,9],[40,9],[45,-1],[50,2],[56,8],[61,5],[66,5],[72,0]])
+ depth=B([[0,0],[16,0],[20,.67],[24,0],[43,0],[49,.58],[51,.38],[55,.88],[59,0]])
+ }
+ return {blink:clamp(blink+mods[0]/100),wave,q:clamp(q+mods[2]/100),bob,lean:lean+mods[3],nod,raise,depth}
+}
+function rig(time){
+ return assemble(track(time),false)
+}
+// The shaft is rigid. Only the angle at the grip lags the joint.
+function pose(time){
+ const names=['knot','farHand','palm']
+ const lag=$('drag').checked&&!$('split').checked
+ const hist=lag?[1,2,3,4,5,6,7,8,9,10].map(f=>rig(Math.max(0,time-f/30))):[]
+ const m=rig(time)
+ const weights=[.12,.19,.24,.23,.16,.09,.04,-.01,-.035,-.025]
+ names.forEach((name,i)=>{
+  const [x,y]=m[name]
+  const base=[787,104,299][i],angle=Math.atan2(x-base,790-y)
+  let tail=0
+  hist.forEach((past,j)=>{const [px,py]=past[name];tail+=weights[j]*(Math.atan2(px-base,790-py)-angle)})
+  const r=(angle+Math.max(-.135,Math.min(.135,tail*.86)))/rad
+  m['stick'+i]=[x,y,r,1.72,1,0]
+ })
+ return m
+}
+function bones(time){
+ if($('split').checked)return Object.entries(pose(time)).filter(([key])=>!key.startsWith('stick')&&!['lid','farLid'].includes(key)).map(([,v])=>v).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')
+ return joints.map(line=>'<polyline fill="none" points="'+line.join(' ')+'"/>'+line.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('')).join('')
+}

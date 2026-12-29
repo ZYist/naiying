@@ -12,3 +12,4 @@ for (const folder of fs.readdirSync(root, {withFileTypes:true})) {
   run(path.join(__dirname, task + '.cjs'))
   if (task === 'test' && fs.existsSync(path.join(cwd,'qa.cjs'))) run('qa.cjs')
 }
+if(task==='build') require('./home.cjs')

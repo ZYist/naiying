@@ -1,9 +1,52 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奶影戏 · 选一出戏</title>
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奶影戏 · SVG 皮影工坊</title>
 <style>
-body{max-width:1100px;margin:7vh auto;padding:0 5%;background:#231612;color:#ffe8bf;font-family:system-ui}h1{font:600 48px serif;margin:14px 0}small{color:#dfa566;letter-spacing:3px}main{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:36px 0}article{min-width:0}img{display:block;width:100%;border-radius:8px}a{color:inherit;text-underline-offset:5px}a:hover{color:#ffb450}p{color:#dec9ae}nav{display:flex;gap:20px} @media(max-width:700px){main{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 50% 0,#44211a,transparent 65%),#1d1211;color:#ffe9bf;font:15px/1.6 system-ui;margin:0 auto;padding:34px 4vw 45px;max-width:1300px}
+header,nav,footer,.row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header,footer{padding:12px 0;border-block:1px solid #855038}
+h1,h2{font:600 38px/1.2 'Noto Serif CJK SC',serif;margin:0;letter-spacing:.06em}
+small{font:14px monospace;letter-spacing:1px;color:#e2ad72}
+header span{padding:3px 9px;border:1px solid #d59b68;color:#f5b77d;border-radius:4px;font:600 18px serif}
+nav{justify-content:flex-start;margin:26px 0 20px}
+button,a{font:inherit;color:inherit;cursor:pointer;text-underline-offset:5px}
+button{border-radius:5px;padding:7px 16px;background:#2d1b17;border:1px solid #7c4930}
+button[aria-pressed=true],.open{color:#36180f;background:#f0b466;border-color:#f0b466}
+a:hover{color:#ffc96b}button:hover,.open:hover{border-color:#ffdb9f;box-shadow:0 0 0 1px #ffdb9f}
+main{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+article{min-width:0}img{display:block;width:100%;border-radius:6px}
+h2{font-size:28px} .row{margin-top:19px}
+.open{padding:8px 14px;border-radius:5px;text-decoration:none;font-weight:bold}.open:hover{color:#31150c}
+p,footer{color:#d9bfa5}footer{margin-top:18px;border-bottom:0}
+@media(max-width:760px){main{grid-template-columns:1fr}body{padding:15px}nav{gap:7px}nav small{width:100%}h1{font-size:31px}button{font-size:14px;padding:7px 10px}}
 </style>
-<small>NAIYING　 /　SVG 皮影工坊</small><h1>奶影戏</h1><p>选一套造型，试试眨眼、挥手和下蹲。进入调试页后可逐帧查看或导出动态 SVG。</p>
+<header><h1>奶影戏　<span>影窗</span></h1><small>SVG 皮影工坊</small></header>
+<nav aria-label="选择幕景"><small>选择幕景</small><button data-id="garden">花园戏台</button><button data-id="temple">云山古寺</button><button data-id="pond">荷塘月色</button><button data-id="study">书斋灯火</button><button data-id="pass">边关落日</button><button data-id="silk">素绢影窗</button></nav>
 <main>
-<article><a href="styles/bense/index.html"><img src="styles/bense/wave.jpg" alt="黄色白肚皮奶蛙挥手"></a><h2>奶影·本色　<small>v0.7.2</small></h2><p>黄身白肚，三签齐动。抬手亮相时，留意杆尾的回摆。</p><nav><a href="styles/bense/index.html">调试动作</a><a href="styles/bense/all.svg">看 SVG</a><a href="styles/bense/demo.mp4">看视频</a></nav></article>
-<article><a href="styles/huaying/index.html"><img src="styles/huaying/wave.jpg" alt="穿红绿戏服的奶蛙挥手"></a><h2>奶影·花影　<small>v0.6.2</small></h2><p>朱红衣袖，石绿护腕。拆开影偶，细看团花和轮辐关节。</p><nav><a href="styles/huaying/index.html">调试动作</a><a href="styles/huaying/all.svg">看 SVG</a><a href="styles/huaying/demo.mp4">看视频</a></nav></article>
-</main><a href="compare.mp4">并排观看两版动作 ↗</a></html>
+<article data-role="naiying">
+<a href="styles/naiying/index.html"><img src="stage/previews/naiying-garden.jpg" alt="奶影挥手亮相" width="900" style="aspect-ratio:15/11"></a>
+<div class="row"><h2>奶影 <small>v1.0</small></h2><a class="open" href="styles/naiying/index.html">进入戏台 →</a></div>
+<p>黄身白肚，轻装登场。留意挥手亮相时，三根操纵杆怎样回摆。</p></article>
+<article data-role="naihua">
+<a href="styles/naihua/index.html"><img src="stage/previews/naihua-garden.jpg" alt="奶花挥手亮相" width="900" style="aspect-ratio:15/11"></a>
+<div class="row"><h2>奶花 <small>v1.0</small></h2><a class="open" href="styles/naihua/index.html">进入戏台 →</a></div>
+<p>红袖、石绿护腕、团花镂空。打开拆解视图，细看皮片上的刀纹。</p></article>
+</main>
+<footer><a id="plate" download>保存当前背景 SVG ↓</a><a href="compare.mp4">并排观看 · 花园戏台 ↗</a></footer>
+<script>
+function selectScene(id){
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id)
+ for(const card of document.querySelectorAll('article')){
+  const role=card.dataset.role
+  for(const a of card.querySelectorAll('a'))a.href='styles/'+role+'/index.html?scene='+id
+  card.querySelector('img').src='stage/previews/'+role+'-'+id+'.jpg'
+ }
+ document.querySelector('#plate').href='stage/backdrops/'+id+'.svg'
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>selectScene(b.dataset.id)
+selectScene(document.querySelector('button').dataset.id)
+</script>
+</html>
