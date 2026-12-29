@@ -89,6 +89,7 @@ function composeShow(){
  root.setAttribute('viewBox','0 0 '+W+' 660')
  root.setAttribute('width',W);root.setAttribute('height',660)
  root.setAttribute('role','img')
+ root.setAttribute('data-studio-version',library.studioVersion)
  element(root,'title',{},'奶影与奶花 · 笑满影窗')
  element(root,'desc',{},'奶影和奶花捧腹开场，走台步、抖双袖、过招翻身，最后笑倒谢幕。六景三十个动作，静音循环。')
  $('background').value='garden'
@@ -110,7 +111,7 @@ function composeShow(){
   if(skin<0)throw Error('展演需要内置角色 '+id)
   build()
   const timelineData=programme.flatMap(c=>timeline(c[3+k],c[2]))
-  const layer=group(cast,{id:id})
+  const layer=group(cast,{'data-actor':actor().key})
   const caneLayer=group(rods)
   const puppet=$('puppet').cloneNode(true)
   const canes=$('canes').cloneNode(true)
@@ -133,6 +134,7 @@ function composeShow(){
   prefixIds(caneLayer,'rods'+k+'-')
   // Scope the two copies independently, including masks and paint servers.
   prefixIds(layer,id+'-')
+  layer.id=id
  }
  const frame=group(root,{transform:'scale('+sx+' 1)'})
  frame.append($('frame').cloneNode(true))

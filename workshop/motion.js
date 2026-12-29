@@ -69,7 +69,7 @@ const accents=[
  [12,'眼皮合上，头跟着轻点。'],[41,'掌先扬起，再由腕子带出回摆。'],[34,'脚底不挪，屈膝下沉。'],
  [25,'左右换脚，前行后翻面折返。'],[36,'提身换面，站稳再回头。'],[28,'沉膝借力，最高处收脚。'],
  [45,'脚下一滑，后背触地再弹起。'],[40,'掌覆拳，合手后才躬身。'],[45,'下颌开合，配合抬手。'],
- [21,'先捧腹，再仰头三笑。弯腰缓一口又笑。'],[27,'掌掩嘴角，肩头跟着轻颤。'],[37,'双掌相迎，连拍三下。'],
+ [21,'仰头笑，双手一提再俯身抱紧，睁眼回气。'],[27,'掌掩嘴角，肩头跟着轻颤。'],[37,'双掌相迎，连拍三下。'],
  [17,'先抬头，再一重一轻点两下。'],[16,'骤然后仰，抬脚定住。'],[47,'笑倒在地，两脚交替蹬动。'],
  [32,'不挪脚，用胸片轻摆带出呼吸。'],[10,'蹬地短暂腾空，摆臂折返。'],[16,'屈膝后撤，再蹬地回到原位。'],
  [36,'两次直拳，第二次多停一拍。'],[24,'单足站稳，抬膝弹腿。'],[9,'后仰急停，再屈膝卸力。'],
@@ -246,6 +246,11 @@ function track(time){
   break
  }
  case 9:{
+  if(actor().hasJoy){
+   bellyLaugh(m,f,folk)
+   break
+  }
+  // Keep the original single-link far arm for previously imported artwork.
   // Take a breath, three short laughs, fold at the waist, then relapse.
   // The two hands briefly part as the chest opens and meet on the downbeat.
   const hold=S(2,12)-S(146,160)

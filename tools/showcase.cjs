@@ -13,6 +13,9 @@ process.chdir(path.resolve(__dirname,'..'))
   const {xml,duration}=await p.evaluate(()=>{
    pause(true)
    const show=makeShow()
+   for(const a of actors.filter(a=>['naiying','naihua'].includes(a.id))){
+    if(show.querySelector('#theatre-'+a.id)?.dataset.actor!==a.key)throw Error('Stale actor '+a.id)
+   }
    const ids=[...show.querySelectorAll('[id]')].map(e=>e.id)
    if(ids.length!==new Set(ids).size)throw Error('duplicate ID')
    const actions=new Set(programme.flatMap(row=>row.slice(3).flat().map(c=>c[1])))
@@ -73,10 +76,10 @@ process.chdir(path.resolve(__dirname,'..'))
     ['torso',-19,-9,'thighL'],['torso',23,-9,'thighR'],['chest',-3,-128,'head'],
     ['chest',23,-104,'upper'],['chest',-29,-105,'far'],['head',-13,-45,'eyes'],
     ['head',-30,-43,'farEye'],['head',0,0,'knot'],['eyes',-20,0,'lid'],['farEye',-20,0,'farLid'],
-    ['upper',0,31,'fore'],['fore',-45,17,'palm'],['far',-30,46,'farHand'],['farHand',0,0,'fist'],
+    ['upper',0,31,'fore'],['fore',-45,17,'palm'],['far',0,0,'reachUpper'],['reachUpper',0,35,'reachFore'],['farHand',0,0,'fist'],
     ['thighL',0,33,'kneeL'],['thighR',0,39,'kneeR'],['kneeL',0,0,'shinL'],['kneeR',0,0,'shinR'],
     ['shinL',0,31,'footL'],['shinR',0,36,'footR'],
-    ['head',0,0,'laughHead'],['head',0,0,'smileHead'],['farHand',0,0,'cupL'],
+    ['head',0,0,'joySky'],['palm',0,0,'wrapR'],['footR',0,0,'braceFoot'],['farHand',0,0,'wrapL'],['head',0,0,'laughHead'],['head',0,0,'smileHead'],['farHand',0,0,'cupL'],
     ['palm',0,0,'cupR'],['palm',0,0,'nearFist'],['knot',0,0,'stick0'],['farHand',0,0,'stick1'],['palm',0,0,'stick2']
    ]
    let worst=0,location=''
@@ -89,7 +92,9 @@ process.chdir(path.resolve(__dirname,'..'))
       const prefix=key.startsWith('stick')?'rods'+k:id
       return new DOMPoint(x,y).matrixTransform(document.getElementById('theatre-'+prefix+'-'+key).getCTM())
      }
-     for(const [a,x,y,b,u,v] of joints){
+     const reach=+getComputedStyle(document.getElementById('theatre-'+id+'-reachFore')).opacity
+     const wrist=reach?['reachFore',0,27,'farHand']:['far',-30,46,'farHand']
+     for(const [a,x,y,b,u,v] of joints.concat([wrist])){
       const p=point(a,x,y),q=point(b,u,v),gap=Math.hypot(p.x-q.x,p.y-q.y)
       if(gap>worst){worst=gap;location=[frame,id,a,b].join('/')}
      }

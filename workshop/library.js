@@ -1,7 +1,7 @@
 const xmlNS='http://www.w3.org/2000/svg'
 const required='torso chest belly head jaw eyes farEye lid farLid knot upper fore palm far farHand fist thighL shinL thighR shinR kneeL kneeR footL footR'.split(' ')
 // Optional interchangeable leather pieces share the existing pivots.
-const optional=['ribbon','laughHead','smileHead','cupL','cupR','nearFist']
+const optional=['ribbon','laughHead','smileHead','cupL','cupR','nearFist',...joyParts]
 const mounted=new Set([...required,...optional])
 const allowedTags=new Set(('svg g defs linearGradient radialGradient stop pattern mask clipPath path rect circle ellipse line polyline polygon use title desc').split(' '))
 const allowedAttrs=new Set(('id viewBox data-rig data-id data-version data-name data-style d fill fill-opacity fill-rule clip-rule clip-path stroke stroke-width stroke-opacity stroke-linejoin stroke-linecap stroke-dasharray stroke-dashoffset stroke-miterlimit transform x y x1 y1 x2 y2 cx cy r rx ry fx fy points width height opacity mask maskUnits maskContentUnits clipPathUnits patternUnits patternContentUnits patternTransform offset gradientUnits gradientTransform spreadMethod stop-color stop-opacity href').split(' '))
@@ -33,6 +33,8 @@ function parseCharacter(source){
    }else if(/[\\]|\/\*/.test(a.value))throw Error('请移除转义或样式注释')
   }
  }
+ if(joyParts.some(id=>ids.has(id))&&!joyParts.every(id=>ids.has(id)))
+   throw Error('捧腹套件不完整，缺少 '+joyParts.filter(id=>!ids.has(id)).join('、'))
  for(const key of required.concat(optional.filter(id=>ids.has(id)))){
   const g=ids.get(key)
   if(!g||g.localName!=='g'||!g.children.length)throw Error('缺少角色部件 '+key)
@@ -48,7 +50,7 @@ function parseCharacter(source){
    a.value=a.name==='href'?'#art_'+key:'url(#art_'+key+')'
  }
  for(const [key,node] of ids)if(!mounted.has(key))node.id='art_'+key
- return {id,name,version,style,source,svg,extras:new Set(optional.filter(id=>ids.has(id))),key:id+'@'+version}
+ return {id,name,version,style,source,svg,hasJoy:joyParts.every(id=>ids.has(id)),extras:new Set(optional.filter(id=>ids.has(id))),key:id+'@'+version}
 }
 const actors=library.characters.map(parseCharacter)
 const actor=()=>actors[skin]
@@ -138,6 +140,6 @@ function assetControls(){
   const clone=blank.cloneNode(true)
   const state={...library,preset:instruction()}
   clone.querySelector('#library').textContent=JSON.stringify(state).replaceAll('<','\\u003c')
-  download('奶影工坊-v1.2.html','<!doctype html>\n'+clone.outerHTML,'text/html')
+  download('奶影工坊-v'+library.studioVersion+'.html','<!doctype html>\n'+clone.outerHTML,'text/html')
  }
 }

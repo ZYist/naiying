@@ -1,21 +1,27 @@
-# 奶影工坊 v1.2
+# 奶影工坊 v1.2.1 · 笑满影窗
 
 一张影窗，两副影偶，六幅幕景。打开离线 HTML，给奶影和奶花排一段皮影戏，再导出能循环播放的 SVG。
 
-**[下载离线工坊与素材包](https://github.com/ZYist/naiying/raw/downloads/naiying-studio-v1.2.zip)**　·　[版本记录](https://github.com/ZYist/naiying/releases/tag/studio/v1.2)　·　[动作谱与参考](ACTIONS.md)　·　[角色 SVG 规范](characters/FORMAT.md)　·　[MIT 许可](LICENSE)
+**[下载离线工坊 v1.2.1](https://github.com/ZYist/naiying/raw/downloads/naiying-studio-v1.2.1.zip)**　·　[发行说明](https://github.com/ZYist/naiying/releases/tag/studio/v1.2.1)　·　[30 式动作图谱](actions.jpg)　·　[角色 SVG 规范](characters/FORMAT.md)　·　[MIT 许可](LICENSE)
 
 [![《笑满影窗》双人皮影戏。左边的奶影和右边的奶花一起捧腹大笑。](showcase.svg)](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)
 
 **《笑满影窗》**　奶影刚笑弯了腰，奶花又仰起了头。两人好不容易站稳，便要比一比谁的台步更稳，谁的跟头翻得更好。
 
-[单独播放 SVG](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)　·　[观看同版 MP4](https://github.com/ZYist/naiying/raw/downloads/naiying-showcase-v1.2.mp4)　·　[六景图录](stage/gallery.jpg)　·　[新增动作定格图](actions.jpg)
+[单独播放 SVG](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)　·　[观看 MP4](https://github.com/ZYist/naiying/raw/downloads/naiying-showcase-v1.2.1.mp4)　·　[六景图录](stage/gallery.jpg)　·　[动作谱与参考](ACTIONS.md)
 
-全片 53.6 秒，静音循环。页面只显示首帧时，可以在浏览器中单独打开 SVG，或播放 MP4。
+全片 53.6 秒，六折戏里穿插了全部 30 个动作，静音循环。页面只显示首帧时，可以在浏览器中单独打开 SVG，或播放 MP4。
 
-## 先看一笑
+## 一笑之间
+
+v1.2.1 重排了 5.4 秒的[捧腹大笑](https://github.com/ZYist/naiying/raw/downloads/naiying-laugh-duo-v1.2.1.gif)。两手先分开，跟着笑声往上一提。等笑弯了腰，指尖才在肚皮下方碰到一起。抬头睁眼，刚缓过一口气，又笑起来了。
+
+![奶影与奶花捧腹大笑的四个瞬间。第 22 帧仰笑，第 69 帧提手，第 89 帧扣腹，第 106 帧睁眼回气。](laugh.jpg)
+
+### 打开工坊试一试
 
 1. 解压下载包，用新版 Chrome 或 Edge 打开 `index.html`。角色、幕景和播放器都在文件里，可断网使用。
-2. 默认播放「捧腹大笑」。按「看定格」停在第 22 帧，换成奶花，手的位置和时间点都会保留。调到 0.25 倍速，看两手如何扣腹、仰笑后怎样弯腰、屈膝和回弹。
+2. 默认播放「捧腹大笑」。按「看定格」停在第 22 帧，换成奶花，仍会停在同一帧。调到 0.25 倍速，看两手如何扣腹、仰笑后怎样弯腰、屈膝和回弹。
 3. 选「身段」后点「身段连播」，比较四种台步。按「导出动态 SVG」可保存一个动作或整组连播。
 4. 顶部「双人展演」播放预先编排的两条动作轨道。可以跳折、暂停或保存整出戏的 SVG。返回工坊时会保留单人编辑进度。
 
@@ -28,9 +34,16 @@
 | 通用 | 待机、奔跑、后闪、出拳、踢腿、受击 | 14.4 秒 |
 | 身段 | 文生徐步、花旦掐腰、老生登场、武生疾步、风摆柳、扭身亮相、提脚回身、双袖抖、翻跟头 | 33.3 秒 |
 
-[奶影与奶花同步对照](compare.mp4)用同一幅花园幕景演示 21 个新动作，时长 66.7 秒。「全部连播」含 30 个动作，时长 91.8 秒。说话只演示下颌、眨眼与手势。
+[双人同步对照](https://raw.githubusercontent.com/ZYist/naiying/main/compare.mp4)在花园戏台演示笑场、通用、身段三组共 21 个动作，时长 66.7 秒。「全部连播」含 30 个动作，时长 91.8 秒。说话只演示下颌、眨眼与手势。
 
-想自己排戏，先看[动作谱](ACTIONS.md)。里面有每个新动作的定格帧、重拍和收势，以及三家像素素材库和冀东等地皮影表演资料的出处。各组的时间由工坊按每秒 30 帧编排。
+想自己排戏，先看[动作谱](ACTIONS.md)。里面有这 21 个动作的定格帧、重拍和收势，以及三家像素素材库和冀东等地皮影表演资料的出处。各组的时间由工坊按每秒 30 帧编排。
+
+<details>
+<summary>展开全部 30 式定格图，查看每个动作的帧号</summary>
+
+![笑场、基础、通用与身段共 30 式](actions.jpg)
+
+</details>
 
 ## 六折节目单
 
@@ -44,11 +57,11 @@
 | 44.3 秒 | 笑翻谢幕 | [素绢影窗](stage/backdrops/silk.svg) | 拍手叫好、挥手、抱拳 | 挥手、笑翻在地、抱拳 |
 
 <details>
-<summary>查看六组动作定格和骨架说明</summary>
+<summary>查看双人动作定格和骨架说明</summary>
 
 ![捧腹、笑翻、奔跑、踢腿、风摆柳与翻跟头](comparison.jpg)
 
-胸片、腰片和腹片绕固定铆点旋转，通过遮挡交代屈身和起伏。笑脸、浅笑、捧腹掌和拳片与原头片或腕点共轴。膝盖真实弯折，肢段长度保持不变。转身时整副影偶翻面。三根操纵杆分别连接颈根和双腕，杆尾根据过去十帧的转角回摆。
+胸片、腰片和腹片绕固定铆点旋转，通过遮挡交代屈身和起伏。捧腹时，七张头片轮流扣在颈根，远臂分成两段，两只掌片绕腕点转动。膝盖真实弯折，肢段长度保持不变。转身时整副影偶翻面。三根操纵杆分别连接颈根和双腕，杆尾根据过去十帧的转角回摆。
 
 在「舞台与拆解」中打开「显示骨骼」和「三签连接点」，用「−1 帧」与「+1 帧」查看动作。也可以关闭「杆尾惯性」对照。导出整副影偶前，请关闭「拆解部件」。
 
@@ -67,13 +80,18 @@
 
 ## 角色版本与指令
 
-[奶影 v1.2](characters/naiying/1.2.svg) 保留黄身白肚和亮相时的停顿。[奶花 v1.2](characters/naihua/1.2.svg) 带有镂花腹片、石绿护腕和飘带。工坊、角色资产和骨架规范分别管理版本。同一个角色的多个版本可同时导入。
+| 角色 | 独立角色包 | 角色原件 | 版本记录 |
+| --- | --- | --- | --- |
+| 奶影 · 黄身白肚，黑掌黑足 | [奶影 v1.2.1](https://github.com/ZYist/naiying/raw/downloads/naiying-v1.2.1.zip) | [导入用 SVG](characters/naiying/1.2.1.svg) | [奶影更新记录](characters/naiying/CHANGELOG.md) |
+| 奶花 · 镂花腹片，石绿护腕，红飘带 | [奶花 v1.2.1](https://github.com/ZYist/naiying/raw/downloads/naihua-v1.2.1.zip) | [导入用 SVG](characters/naihua/1.2.1.svg) | [奶花更新记录](characters/naihua/CHANGELOG.md) |
+
+工坊、奶影和奶花分别维护版本。每个角色包都含一份可导入的角色原件和一段可播放的捧腹大笑 SVG。两位角色的 v1.1 和 v1.2 原件仍在各自目录里，可与新版同时载入。
 
 将这段指令粘贴到「动作指令 · JSON」，点击「载入指令」，即可让奶花在古寺前以半速捧腹大笑。
 
 ```json
 {
-  "actor": "naihua@1.2",
+  "actor": "naihua@1.2.1",
   "action": "捧腹大笑",
   "scene": "temple",
   "land": true,
@@ -95,7 +113,9 @@ npm run showcase
 npm test
 ```
 
-可通过 `CHROME` 指定本地 Chromium。角色原件位于 `characters/<id>/<version>.svg`，内置版本由[目录清单](characters/catalog.json)决定。共享幕景在 `stage/`，刚性骨架在 [rig.js](tools/rig.js) 和 [legs.js](tools/legs.js)。
+可通过 `CHROME` 指定本地 Chromium。角色原件位于 `characters/<id>/<version>.svg`，内置版本由[目录清单](characters/catalog.json)决定。生成单独角色包时，安装命令行工具 `zip`，运行 `node tools/pack-roles.cjs naiying` 或 `node tools/pack-roles.cjs naihua`。省略角色 ID 会按清单逐个打包，文件保存在 `renders/` 下。
+
+共享幕景在 `stage/`，刚性骨架在 [rig.js](tools/rig.js) 和 [legs.js](tools/legs.js)。
 
 <details>
 <summary>重新生成图录、并排视频和展演视频</summary>

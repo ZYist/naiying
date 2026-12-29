@@ -32,7 +32,7 @@ const opts={executablePath:process.env.CHROME||(fs.existsSync('/usr/bin/chromium
    await p.evaluate(i=>{
     const svg=document.querySelector('svg')
     svg.setCurrentTime(i/30)
-    if(i===21&&+getComputedStyle(document.getElementById('laughHead')).opacity!==1)throw Error('laugh missing')
+    if(i===21&&+getComputedStyle(document.getElementById('joySky')||document.getElementById('laughHead')).opacity!==1)throw Error('laugh missing')
    },i)
    const data=await p.screenshot({type:'jpeg',quality:94})
    if(i%90===0)console.error(role,i,'/',n)
