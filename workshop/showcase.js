@@ -11,13 +11,13 @@ const programme=[
 const showLength=programme.reduce((n,c)=>n+c[2],0)
 const seconds=showLength/fps
 
-function makeShow(){
+function makeShow(composer=composeShow){
  const state={skin,act,t,mods,scene:$('background').value,split:$('split').checked,drag:$('drag').checked}
  try{
   mods=Array(7).fill(0)
   $('split').checked=false
   $('drag').checked=true
-  return composeShow()
+  return composer()
  }finally{
   skin=state.skin;act=state.act;t=state.t;mods=state.mods
   $('split').checked=state.split;$('drag').checked=state.drag
@@ -26,7 +26,7 @@ function makeShow(){
  }
 }
 
-function composeShow(){
+function filmKit(seconds){
  const root=document.createElementNS(xmlNS,'svg')
  const W=1140,sx=W/900
  function element(parent,type,attrs={},text){
@@ -85,6 +85,11 @@ function composeShow(){
   animate(part,'transform',seq.map(v=>v[4]+' '+v[3]),'scale')
   if(seq[0][6]!=null)animate(part,'opacity',seq.map(v=>num(v[6])))
  }
+ return {root,W,sx,element,group,animate,prefixIds,movePart,period,timeline}
+}
+
+function composeShow(){
+ const {root,W,sx,element,group,animate,prefixIds,movePart,period,timeline}=filmKit(seconds)
  // Both actors are drawn from the same assets and joint solver as the editor.
  root.setAttribute('viewBox','0 0 '+W+' 660')
  root.setAttribute('width',W);root.setAttribute('height',660)

@@ -576,10 +576,12 @@ function track(time){
 function rig(time){return assemble(track(time))}
 // The shaft is rigid. Only the angle at the grip lags the joint.
 function pose(time){
- const names=['knot','farHand','palm']
  const lag=$('drag').checked&&!$('split').checked
  const hist=lag?[1,2,3,4,5,6,7,8,9,10].map(f=>rig(Math.max(0,time-f/30))):[]
- const m=rig(time)
+ return addRods(rig(time),hist)
+}
+function addRods(m,hist){
+ const names=['knot','farHand','palm']
  const weights=[.12,.19,.24,.23,.16,.09,.04,-.01,-.035,-.025]
  names.forEach((name,i)=>{
   const [x,y]=m[name]

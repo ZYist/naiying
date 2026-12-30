@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 -28 230 56" data-modes="attached single-rod fixed" data-wrist="-11 -12" data-grip="0 0" data-tip="184 0" data-pole="0 0">
+ <title>青锋 · 双刃剑</title>
+ <g stroke="#411e11" stroke-width="2" stroke-linejoin="round">
+  <path d="M23 -9L149 -6L184 0L149 6L23 9Z" fill="#295b59"/>
+  <path d="M25 -7L149 -4.4L180 0L25 0Z" fill="#d4e7c3" stroke="none"/>
+  <path d="M30 0L149 4.5L178 0M53 0H169" fill="none" stroke="#f5cd79" stroke-width="1.1"/>
+  <path d="M26 0L45 -5L68 0L45 5Z" fill="#71331e" stroke="#ffcb64" stroke-width="1.3"/>
+  <path d="M33 0L45 -2.7L55 0L45 2.7Z" fill="#efa638" stroke="none"/>
+  <path fill="#962710" d="M-33 -5H26V5H-33Z"/>
+  <path stroke="#f1af4b" stroke-width="2.3" d="M-26 5l5 -10m2 10l5 -10m2 10l5 -10m2 10l5 -10m2 10l5 -10m2 10l5 -10m2 10l5 -10M-25 -5v10M17 -6V6"/>
+  <path fill="#df8325" fill-rule="evenodd" d="M-24 -7Q-43 -14 -43 0T-24 7ZM-30 -3Q-39 -7 -39 0T-30 3Z"/>
+  <path fill="#f2a939" d="M19 -8Q26 -12 23 -21Q31 -26 34 -20L30 -18Q28 -14 36 -8L43 0L36 8Q28 14 30 18L34 20Q31 26 23 21Q26 12 19 8Z"/>
+  <path d="M26 -14L38 0L26 14L18 0Z" fill="#9a2510" stroke-width="1.4"/>
+  <circle cx="27" r="5.5" fill="#21534a" stroke="#ffcd66"/>
+  <circle cx="26" cy="-1" r="1.6" fill="#ffefab" stroke="none"/>
+ </g>
+</svg>

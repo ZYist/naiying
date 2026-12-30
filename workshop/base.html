@@ -94,10 +94,30 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 #stage.arranging [data-piece] *{touch-action:none}
 @media(max-width:940px){main.arranging .gallery{display:none}main.arranging{gap:8px}#desk .knob{margin:5px 0}}
 @media(max-width:620px){header h1{flex:none;white-space:nowrap;width:auto}header small{display:block;text-align:right;font-size:11px;flex:1 0 60%}#openShow{margin:0}#deskButton{margin-left:0}header button{flex:1 0 auto}#deskButton,#openShow,#project,#exp{padding:5px 7px}}
+#openSword{color:#ffcf82;border-color:#ae7137;background:#65251b}
+#duel{width:min(1080px,96vw);padding:0 18px 16px;color:#ffe8c5;background:#241613;border:1px solid #936136;border-radius:14px}
+#duel::backdrop{background:#0f0807e6}
+#duelMovie svg{display:block;width:min(100%,107.09vh);height:auto;margin:auto}
+#duelKeys{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:10px 0}
+#duelKeys button{padding:6px 2px}
+#duelKeys span{display:block;font:12px/1.6 monospace;opacity:.78}
+#duelTime{flex:1;min-width:120px}
+#duelClock{font:13px monospace;color:#ffca7e}
+#duelNote{margin:10px 0 0;color:#deb791;font-size:13px}
+#duel .bar{padding:11px 0}
+@media(max-width:740px){
+ #duel{padding:0 10px 12px}
+ #duelKeys{grid-template-columns:repeat(4,1fr);gap:5px}
+ #duel .row{gap:6px}
+ #duel button,#duel select{font-size:12px;padding:6px}
+ #duel small{display:none}
+ #duelTime{flex-basis:60%}
+ #duelClock{min-width:100px;text-align:right}
+}
 </style></head>
 <body>
 <header><b>影</b><h1>奶影工坊</h1><small>v/*STUDIO_VERSION*/　/　SVG 皮影戏</small>
-<button class="push" id="deskButton" aria-pressed="false">布景</button><button id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<button class="push" id="deskButton" aria-pressed="false">布景</button><button id="openSword">奶影学剑</button><button id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
 <main><section class="panel">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" id="stage" aria-label="皮影预览"><g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g></svg>
 <footer>
@@ -151,6 +171,20 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 <details><summary>动作指令 · JSON</summary><textarea id="editor" rows="10"></textarea><button id="apply">载入指令</button> <output id="info"></output></details>
 <details><summary>素材导入说明</summary><p>角色须符合 naiying-1 骨架规范。下载样板，保留部件 ID 和铆点，修改 data-id、data-name、data-version 后导入。</p><p>分层 SVG 请用顶部「布景」导入。普通背景支持 PNG、JPEG、WebP 和静态 SVG，居中裁切至影窗。点击「保存工坊」可将本次素材和动作打包进一个 HTML。说话只演示口型。</p></details>
 </div></aside></main>
+<dialog id="duel" aria-labelledby="duelTitle">
+ <div class="bar"><h2 id="duelTitle">奶影学剑</h2><small>花园戏台　·　兵器试演　／　15.6 秒</small>
+ <button class="push" id="duelClose">返回工坊</button></div>
+ <div id="duelMovie"></div>
+ <div class="row"><input type="range" id="duelTime" min="0" value="0" aria-label="学剑进度"><output id="duelClock"></output></div>
+ <div id="duelKeys" aria-label="停在关键帧"></div>
+ <div class="row">
+  <button id="duelPlay">暂停</button><button id="duelBack">上一帧</button><button id="duelNext">下一帧</button>
+  <select id="duelRate" aria-label="学剑播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
+  <button id="duelPins" aria-pressed="false">骨眼与握位</button>
+  <button class="push" id="duelSave">保存动态 SVG</button>
+ </div>
+ <p id="duelNote"></p>
+</dialog>
 <dialog id="theatre" aria-labelledby="playTitle">
  <div class="bar"><h2 id="playTitle">笑满影窗</h2><small>奶影与奶花　·　<span id="showLength"></span></small>
  <button class="push" id="dismiss">返回工坊</button></div>

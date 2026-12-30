@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-101 -10 344 20" data-modes="attached" data-wrist="0 16" data-grip="0 0" data-second="105 0">
+ <title>盘云 · 朱漆齐眉棍</title>
+ <g stroke="#40180f" stroke-width="1.8" stroke-linejoin="round">
+  <rect x="-98" y="-6.5" width="338" height="13" rx="3" fill="#a53015"/>
+  <path d="M-96 -3.5H239" stroke="#fa8133" stroke-width="2.5"/>
+  <path d="M-96 3.6H239" stroke="#681815"/>
+  <path d="M-21 -6H21V6H-21ZM84 -6H126V6H84Z" fill="#4d2520"/>
+  <path stroke="#edb34e" d="M-21 -6V6M21 -6V6M84 -6V6M126 -6V6M-39 -6V6M144 -6V6M36 -6V6M69 -6V6"/>
+  <path d="M38 0L52 -5L67 0L52 5Z" fill="#f7b946" stroke-width="1.2"/>
+  <path d="M45 0L52 -3L60 0L52 3Z" stroke="none" fill="#9d2911"/>
+  <g transform="translate(-99 0) scale(1 1)">
+   <rect x="0" y="-8" width="48" height="16" rx="3" fill="#f1ae3e"/>
+   <path fill="#164846" d="M6 -7H40V7H6Z"/>
+   <path d="M9 1Q11 -5 15 -4Q20 -4 17 0Q14 2 13 -1M16 3Q21 5 24 0T36 -3M21 0Q26 -7 30 -3M28 1Q31 5 37 2" fill="none" stroke="#ffcb5e" stroke-width="1.8"/>
+   <path d="M4 -6V6M43 -6V6M54 -6V6"/>
+  </g>
+  <g transform="translate(241 0) scale(-1 1)">
+   <rect x="0" y="-8" width="48" height="16" rx="3" fill="#f1ae3e"/>
+   <path fill="#164846" d="M6 -7H40V7H6Z"/>
+   <path d="M9 1Q11 -5 15 -4Q20 -4 17 0Q14 2 13 -1M16 3Q21 5 24 0T36 -3M21 0Q26 -7 30 -3M28 1Q31 5 37 2" fill="none" stroke="#ffcb5e" stroke-width="1.8"/>
+   <path d="M4 -6V6M43 -6V6M54 -6V6"/>
+  </g>
+ </g>
+</svg>
