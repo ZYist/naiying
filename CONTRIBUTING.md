@@ -34,6 +34,7 @@ chore(release): 发布奶影工坊 v1.3.0
 | 道具 | `props/<id>.svg`，登记在 [catalog.json](props/catalog.json) | 遵循 [naiying-prop-3](props/FORMAT.md)。新增动作类型同步修改握位解析、动作谱、界面与测试。现有模板只导入已支持的动作 |
 | 动作与镜头 | `workshop/motion.js`、`laugh.js`、`showcase.js`、`sword.js`、`prop-score.js` | 更新定格点、时长、[动作谱](ACTIONS.md)和受影响的演示 |
 | 骨架与渲染 | `tools/rig.js`、`tools/legs.js`、`workshop/rods.js`、`workshop/weapon-motion.js` | 给出最小复现，增加回归测试，核对奶影与奶花 |
+| GIF 转换 | `workshop/gif-source.js`、`gif-writer.js`、`gif.js` | 运行 `node tools/test-gif.cjs`，核对透明边缘、帧数与时长、移动端、取消生成和不支持的输入。演示变化运行 `npm run examples` |
 | 界面和打包 | `workshop/base.html`、`workshop/*.js`、`tools/build.cjs` | 更新构建后的 `index.html`。断网验证导入、保存、重开与导出 |
 
 模板和历史版本不计入内置角色或道具数量。新 ID 使用小写英文字母开头，再用小写字母、数字、短横线或下划线。具体长度、坐标与允许的 SVG 标签以相应格式规范为准。
@@ -72,7 +73,7 @@ npm test
 
 ## 文件和发布约定
 
-跟踪源文件、规范、目录清单、锁文件、`index.html`、`showcase.svg` 和文档实际引用的预览。生成物由对应工具重建。不要提交个人排戏存档、依赖目录、凭据、缓存、临时截图或新导出的大视频和 ZIP。`renders/` 和 `dist/` 供本地使用。旧版根目录 `compare.mp4` 保留兼容，重渲染输出到 `renders/`。
+跟踪源文件、规范、目录清单、锁文件、`index.html`、`showcase.svg`、`examples/` 中的首页演示和文档实际引用的预览。生成物由对应工具重建。不要提交个人排戏存档、依赖目录、凭据、缓存、临时截图或新导出的大视频和 ZIP。`renders/` 和 `dist/` 供本地使用。旧版根目录 `compare.mp4` 保留兼容，重渲染输出到 `renders/`。
 
 工坊按语义化版本管理。兼容性修复升补丁版，向后兼容的功能升次版本，不兼容的公开接口升主版本。角色独立用 `naiying/vX.Y.Z`、`naihua/vX.Y.Z`，工坊用 `studio/vX.Y.Z`。角色、幕景、道具格式版本分别由内容与接口决定，不能随工坊批量改号。
 
@@ -81,4 +82,4 @@ npm test
 1. 核对 [CHANGELOG](CHANGELOG.md) 和 [资产索引](ASSETS.md)。同步 `package.json`、锁文件及 README。可用 `npm version X.Y.Z --no-git-tag-version` 修改包版本。
 2. 运行 `npm run showcase`、`node tools/atlas.cjs`，复核并提交受影响的跟踪文件。运行 `npm run release`，在 `dist/` 验证离线包、图录、SVG 素材包、工程包及校验清单。
 3. 在通过验收的提交上创建带说明的版本标签。获准对外发布时将三个 ZIP、两份 HTML 和校验清单上传至对应 GitHub Release，验证下载、校验值与解压重开。既有版本附件不覆盖。
-4. `main` 维护源码，临时分支用于协作。后续发行包与公开演示统一进入 Releases，平台专用剪辑另行归档。历史下载分支停写。退役前先迁移资产、核对旧链接并保留可恢复备份，详见[历史发行](ASSETS.md#历史发行)。
+4. `main` 维护源码，临时分支用于协作。后续发行包与公开演示统一进入 Releases，平台专用剪辑另行归档。不再维护单独的下载分支。迁移时保留可恢复备份，发布后从公开地址逐件下载并比对校验值。资料见[历史发行](ASSETS.md#历史发行)。

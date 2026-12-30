@@ -57,13 +57,23 @@
 
 `renders/` 下是可再生成的文件。工程包随附四段持具、九签正片与检查 SVG、独立试签页和验证报告。MP4、过程图和大视频另行存放。导出动画用于播放，保存工坊得到的 HTML 可继续编辑。
 
+## 首页演示与表情
+
+[折扇](examples/fan.svg) · [折扇操签](examples/fan-rods.svg) · [茶盏](examples/tea.svg) · [长枪](examples/spear.svg) · [绣球](examples/ball.svg) · [九签学剑](examples/sword.svg) · [透明 GIF](examples/laugh.gif)
+
+运行 `npm run examples` 从工坊重建。SVG 演示可用「SVG 转 GIF」截取。要修改皮片，请用上方原件。
+
 ## 历史发行
 
-目前两条历史分支的用途不同。下列链接按当时的提交定位。普通开发和版本打包都不需要检出这两条分支。
+历版附件按原发行页保存。后续版本统一使用 GitHub Releases，无需检出历史下载分支。
 
-- [平台成片快照](https://github.com/ZYist/naiying/tree/0be90cbc6c223b277e6ededa3d49ff7f21ab4f85)保留 53 秒[横版](https://github.com/ZYist/naiying/raw/0be90cbc6c223b277e6ededa3d49ff7f21ab4f85/naiying-v2-16x9.mp4)、[竖版](https://github.com/ZYist/naiying/raw/0be90cbc6c223b277e6ededa3d49ff7f21ab4f85/naiying-v2-9x16.mp4)和[中文字幕](https://github.com/ZYist/naiying/raw/0be90cbc6c223b277e6ededa3d49ff7f21ab4f85/naiying-v2.zh.srt)。原分支为 `download`。
-- [发行附件快照](https://github.com/ZYist/naiying/tree/767138dfec376729ac4fb3fa7d7a5e902b81e969)包含历版工坊、角色包、演示和 GIF 共 12 件。原分支为 `downloads`。[v1.2.1 发行说明](https://github.com/ZYist/naiying/releases/tag/studio/v1.2.1)中的下载项引用历史提交。
-- 后续版本使用 [GitHub Releases](https://github.com/ZYist/naiying/releases) 的附件。已有分支如需退役，应先为两条独立历史保留归档引用和离线备份，迁移仍需公开的文件，更新旧发行说明与文档并实测链接。按分支名发布的外部旧链接在删除分支后会失效。仅凭旧提交哈希不能保证长期可下载。
+| 发布内容 | 文件 |
+| --- | --- |
+| [《奶影戏》平台发布片 V2](https://github.com/ZYist/naiying/releases/tag/film/v2) | [横版](https://github.com/ZYist/naiying/releases/download/film/v2/naiying-v2-16x9.mp4) · [竖版](https://github.com/ZYist/naiying/releases/download/film/v2/naiying-v2-9x16.mp4) · [字幕](https://github.com/ZYist/naiying/releases/download/film/v2/naiying-v2.zh.srt) |
+| [工坊 v1.2.1](https://github.com/ZYist/naiying/releases/tag/studio/v1.2.1) | 工坊、两个独立角色包、展演 MP4 和双人捧腹 GIF |
+| [工坊 v1.2](https://github.com/ZYist/naiying/releases/tag/studio/v1.2) | 工坊、展演 MP4 与捧腹 GIF |
+| [工坊 v1.1](https://github.com/ZYist/naiying/releases/tag/studio/v1.1) | 工坊与展演 MP4 |
+| 独立角色 v1.0 | [奶影](https://github.com/ZYist/naiying/releases/tag/naiying/v1.0) · [奶花](https://github.com/ZYist/naiying/releases/tag/naihua/v1.0) |
 
 ## 权利说明
 

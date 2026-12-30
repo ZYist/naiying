@@ -11,7 +11,7 @@ const products=['index.html','catalog.html']
 const title='奶影工坊 v'+version
 const license='工坊与文档采用 MIT 许可，分发时请保留 LICENSE。第三方角色与素材的权利归各自权利人所有。'
 const url='https://github.com/ZYist/naiying'
-const instructions='用 Chrome 或 Edge 打开 index.html 即可排戏。可断网使用。\n打开 catalog.html 浏览原件。下载 SVG 后，在工坊的对应类别导入。\n「保存工坊」保留可编辑的 HTML，「导出动态 SVG」用于观看。'
+const instructions='用 Chrome 或 Edge 打开 index.html 即可排戏。可断网使用。\n打开 catalog.html 浏览原件。下载 SVG 后，在工坊的对应类别导入。\n「保存工坊」保留可编辑的 HTML，「导出动态 SVG」用于观看。点「SVG 转 GIF」可制作透明表情或截取最长 8 秒的片段。'
 const catalog=read('dist/catalog.html')
 assert(catalog.includes(title),'Generate the current catalog with npm run catalog')
 const {assets,items}=JSON.parse(catalog.match(/<script type="application\/json" id="data">(.+?)<\/script>/s)[1])
@@ -25,16 +25,20 @@ const sourceFiles=['.gitignore','.github/pull_request_template.md','LICENSE','in
  'CHANGELOG.md','ACTIONS.md','CONTRIBUTING.md','package.json','package-lock.json','showcase.svg',
  'actions.jpg','laugh.jpg','comparison.jpg']
 const tracked=fs.existsSync('.git')?new Set(execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0')):null
-for(const dir of ['tools','workshop','lab','characters','stage','props']){
+for(const dir of ['tools','workshop','lab','characters','stage','props','examples']){
  for(const file of fs.readdirSync(dir,{recursive:true}).sort()){
   const name=dir+'/'+file
-  if(!/^[a-zA-Z0-9_][\w./-]*\.(js|cjs|sh|html|css|json|md|jpg|svg)$/.test(file))continue
+  if(!/^[a-zA-Z0-9_][\w./-]*\.(js|cjs|sh|html|css|json|md|jpg|svg|gif)$/.test(file))continue
   if(tracked&&!tracked.has(name))continue
   sourceFiles.push(name)
  }
 }
 for(const file of [...originals,'tools/package-release.cjs','tools/asset-catalog.html']){
  assert(sourceFiles.includes(file),'Missing release source, check git add: '+file)
+}
+for(const file of [...ids,'fan-rods','sword','laugh']){
+ const name='examples/'+file+(file==='laugh'?'.gif':'.svg')
+ assert(sourceFiles.includes(name),'Missing example '+name)
 }
 const exportsList=['props/report.json','nine/report.json','nine/naiying-sword.svg','nine/inspection.svg',
  'nine/trial-fixed.svg','nine/trial-free.svg','nine/trial-pair.svg','rig-lab/index.html','rig-lab/accuracy.png',

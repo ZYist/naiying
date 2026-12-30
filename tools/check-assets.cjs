@@ -11,6 +11,14 @@ for(const type of ['studio','assets','project'])assert(read('README.md').include
 assert(read('CHANGELOG.md').includes('## v'+version+' '),'Missing changelog entry')
 assert(read('showcase.svg').split('>')[0].includes('data-studio-version="'+version+'"'),'Regenerate showcase.svg with npm run showcase')
 const registry=read('ASSETS.md')
+const home=read('README.md')
+for(const file of ['showcase.svg','examples/laugh.gif',...['sword','fan-rods',...require('./props-common.cjs').ids].map(id=>'examples/'+id+'.svg')]){
+ assert(home.includes(']('+file+')'),'Missing README preview '+file)
+ if(file.endsWith('.svg'))assert(read(file).includes('<animateTransform'),'Static demo '+file)
+}
+for(const file of ['README.md','ASSETS.md','ACTIONS.md','CHANGELOG.md']){
+ assert(!/\/(?:raw|blob|tree)\/(?:refs\/heads\/)?downloads?\//.test(read(file)),'Retired branch link in '+file)
+}
 assert(registry.includes('工坊 v'+version+'。'),'Update ASSETS version')
 for(const {file} of [...characters,...sets,...props,...samples]){
  assert(registry.includes(']('+file+')'),'Unlisted asset '+file)
