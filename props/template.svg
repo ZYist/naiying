@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-42 -54 84 61"
+     data-prop="naiying-prop-3" data-id="cup-demo" data-name="素面茶盏"
+     data-action="serve" data-mode="single-rod" data-joint="pivot"
+     data-hand="support" data-grip="0 0" data-wrist="-28 5"
+     data-pins="29 -11 743 580" data-lip="-36 -45">
+  <path d="M-36 -45H36Q32 -15 19 -10L22 0H-22L-19 -10Q-32 -15 -36 -45Z"
+        fill="#f6d491" stroke="#522411" stroke-width="2"/>
+  <path d="M-34 -39H34M-21 -5H21" stroke="#15635d" stroke-width="4"/>
+  <path d="M18 -16Q37 -23 33 -8L22 -6Z" fill="#d58536" stroke="#522411"/>
+  <circle data-eye="pole" cx="29" cy="-11" r="4.5" fill="#854019" stroke="#ffd472"/>
+</svg>

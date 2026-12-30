@@ -22,19 +22,20 @@ function rodPoint([x,y,r],u,v=0){
 const rodGap=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])
 function rodAssert(ok,msg){if(!ok)throw Error('操签 · '+msg)}
 
-// Built-in props are parsed as inert, local artwork. No user SVG injection.
+// External grip assets first pass the drawing allow-list in parseGripAsset.
 function readHandProp(id,source){
  const doc=new DOMParser().parseFromString(source,'image/svg+xml'),svg=doc.documentElement
  const d=svg.dataset,joint=d.joint
  const check=(ok,msg)=>rodAssert(ok,id+' · '+msg)
  check(!doc.querySelector('parsererror')&&svg.localName==='svg'&&svg.namespaceURI===xmlNS&&
-  d.prop==='naiying-prop-2'&&d.id===id&&!svg.hasAttribute('transform'),'皮片格式错误')
+  ['naiying-prop-2','naiying-prop-3'].includes(d.prop)&&d.id===id&&!svg.hasAttribute('transform'),'皮片格式错误')
  const box=nums(svg.getAttribute('viewBox')||''),pins=rows(d.pins)
  check(box.length===4&&box.every(Number.isFinite)&&box[2]>0&&box[3]>0,'画幅错误')
- check(['fixed','pivot','dual'].includes(joint)&&d.mode===(joint==='dual'?'dual-rod':'single-rod')&&
+ const fold=d.prop==='naiying-prop-3'&&joint==='fold',dual=joint==='dual'||fold
+ check((fold||['fixed','pivot','dual'].includes(joint))&&d.mode===(dual?'dual-rod':'single-rod')&&
   validRodPins(d.mode,pins)&&pins.every(p=>p[2]>0&&p[2]<1140&&p[3]>=580),'检查机构、签数和入幕方向')
  check(d.key===undefined&&!svg.querySelector('[data-eye="key"]'),'旧转头缺少转动来源')
- check(joint!=='dual'||Math.abs(pins[0][2]-pins[1][2])>=32,'双签需分别入幕')
+ check(!dual||Math.abs(pins[0][2]-pins[1][2])>=32,'双签需分别入幕')
  const inside=([u,v],r=0)=>u-r>=box[0]&&v-r>=box[1]&&u+r<=box[0]+box[2]&&v+r<=box[1]+box[3]
  const pair=name=>{
   const p=nums(d[name]||'')
@@ -53,19 +54,27 @@ function readHandProp(id,source){
  check(grip[0]===0&&grip[1]===0&&inside(grip)&&Math.hypot(...pin)>0,'检查握位与腕钉')
  if(second)check(second[0]>=36&&second[1]===0&&inside(second),'副握位错误')
  if(tip)check(tip[0]>0&&tip[1]===0&&inside(tip),'尖端错误')
- const socket=pins[0].slice(0,2),guide=joint==='dual'?pins[1].slice(0,2):null
+ const socket=pins[0].slice(0,2),guide=dual?pins[1].slice(0,2):null
  const bind=joint==='fixed'?pair('bind'):null,bend=bind?Number(d.bend):null
  if(bind)check(d.bend?.trim()&&Number.isFinite(bend)&&Math.abs(bend)<=180,'缺少刚接折角')
  else check(d.bind===undefined&&d.bend===undefined,'活动眼不能传递指定转角')
  const grips=second?[grip,second]:[grip]
+ const wrists=[pin,...(second?[d.secondWrist?pair('secondWrist'):pin]:[])]
+ const hands=[d.hand||'wrap',d.secondHand||'wrap']
+ if(d.prop==='naiying-prop-3'){
+  check(!!d.name?.trim()&&!!d.action&&!!d.hand&&(!second||!!d.secondHand&&!!d.secondWrist),'缺少名称、动作或手型')
+  if(d.action==='duel')check(hands.every(hand=>hand==='wrap'),'学剑使用环握掌')
+ }
+ const holds=grips.map((at,i)=>({at,wrist:wrists[i],hand:hands[i],near:i===0}))
+ check(holds.every(h=>Math.hypot(...h.wrist)>0),'腕钉与握位重合')
  const eyes=[['pole',socket],...(guide?[['guide',guide]]:bind?[['bind',bind]]:[])]
  check(svg.querySelectorAll('[data-eye]').length===eyes.length,'铆眼总数错误')
  for(const [name,p] of eyes){
   eye(name,p)
-  check(grips.every(g=>rodGap(g,p)>20&&rodGap([g[0]+pin[0],g[1]+pin[1]],p)>10),'签头不可与掌片或腕钉重叠')
+  check(holds.every(({at:g,wrist:w})=>rodGap(g,p)>20&&rodGap([g[0]+w[0],g[1]+w[1]],p)>10),'签头不可与掌片或腕钉重叠')
   if(name!=='pole')check(rodGap(socket,p)>10,'两处连接过近')
  }
- return {id,svg,joint,pin,grip,second,tip,socket,guide,bind,bend,pins,target:pins[0].slice(2)}
+ return {id,svg,joint,pin,grip,second,tip,socket,guide,bind,bend,pins,holds,target:pins[0].slice(2)}
 }
 
 function poseAtRod(prop,head,a){

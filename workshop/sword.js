@@ -10,7 +10,7 @@ const lockPose=[470,306,-25],liftPose=[468,288,-38]
 const weaponParts=Object.fromEntries(Object.entries(library.weapons).map(([id,src])=>[id,readHandProp(id,src)]))
 const {jian,staff:staffPart}=weaponParts
 rodAssert(jian.guide&&jian.tip&&staffPart.joint==='pivot'&&staffPart.second,'剑需双签与剑尖，棍需双握位')
-const swordPin=jian.pin,staffPin=staffPart.pin
+const swordPin=jian.holds[0].wrist,staffPin=staffPart.holds[0].wrist,leadPin=staffPart.holds[1].wrist
 const staffSpacing=staffPart.second[0]
 const pullAt=182,clearAt=285
 // Convert the director's grip marks into pin tracks BEFORE interpolation.
@@ -182,7 +182,7 @@ function duelRig(k,f,w){
   ribbon:7*step-16*jump+3*Math.sin(f/6)})
  if(k){
   pinArm(m,1,true,w.controls.staff.wrist,true)
-  pinArm(m,1,false,duelPoint(w.staff,staffSpacing+staffPin[0],staffPin[1]),true)
+  pinArm(m,1,false,duelPoint(w.staff,staffSpacing+leadPin[0],leadPin[1]),true)
  }else{
   const grab=duelPoint(onRack,...swordPin),release=duelPoint(liftPose,...swordPin)
   const hand=w.grip?w.controls.jian.wrist:duelTrack(f,[
@@ -295,7 +295,7 @@ function drawRodInspection(kit,channels){
   // Clip each coloured shaft exactly at the stage lip.
   const stripe=group(track,{'clip-path':'url(#sill)'})
   stripe.append(ray)
-  if(role==='weapon')animate(track,'opacity',path.map((_,f)=>+(f<clearAt)))
+  if(role==='weapon'&&path.length>clearAt)animate(track,'opacity',path.map((_,f)=>+(f<clearAt)))
   movePart(ray,path.map(v=>[...v,1,1,0]))
   for(const [stroke,width] of [['#291712',role==='weapon'?8.5:6.5],[color,role==='weapon'?5:3.3]]){
    element(ray,'path',{d:'M0 0V860',stroke,'stroke-width':width})
@@ -322,6 +322,21 @@ function showRodInspection(svg,enabled,filter='all'){
 }
 
 
+// Both repertories share one rigid skeleton, wrist system and mount order.
+function mountPerformer(kit,cast,rods,k,id,data,actorKey=id){
+  const {group,movePart,prefixIds}=kit
+  const mount={transform:'translate('+duelX[k]+' 0) scale('+(k?1:-1)+' 1) translate(-450 0)'}
+  const a=group(cast,{...mount,'data-actor':actorKey}),c=group(rods,mount)
+  const puppet=$('puppet').cloneNode(true),canes=$('canes').cloneNode(true),pool=$('pool').cloneNode()
+  for(const node of [puppet,canes,pool])node.removeAttribute('style')
+  a.append(pool,puppet);c.append(canes)
+  for(const key of Object.keys(data[0])){
+   const part=key==='pool'?pool:(key.startsWith('stick')?canes:puppet).querySelector('#'+key)
+   movePart(part,data.map(m=>m[key]))
+  }
+  prefixIds(c,'rods'+k+'-');prefixIds(a,id+'-')
+  return c
+}
 function composeSword(mode='show'){
  const sample=studyMode(mode),first=sample?strokes.first:0,count=sample?strokes.last-first+1:duelLength
  const model=mechanism(mode),prop=swords[model],take=takes[model]
@@ -355,16 +370,7 @@ function composeSword(mode='show'){
   const targets=(k?[973,690,780]:[164,272,377]).map(x=>duelLocal(k,[x,580]))
   data.forEach((m,i)=>addRods(m,Array.from({length:10},(_,n)=>data[Math.max(0,i-1-n)]),targets))
   poses.push(data)
-  const mount={transform:'translate('+duelX[k]+' 0) scale('+(k?1:-1)+' 1) translate(-450 0)'}
-  const a=group(cast,{...mount,'data-actor':actor().key}),c=group(rods,mount)
-  const puppet=$('puppet').cloneNode(true),canes=$('canes').cloneNode(true),pool=$('pool').cloneNode()
-  for(const node of [puppet,canes,pool])node.removeAttribute('style')
-  a.append(pool,puppet);c.append(canes)
-  for(const key of Object.keys(data[0])){
-   const part=key==='pool'?pool:(key.startsWith('stick')?canes:puppet).querySelector('#'+key)
-   movePart(part,data.map(m=>m[key]))
-  }
-  prefixIds(c,'rods'+k+'-');prefixIds(a,id+'-')
+  mountPerformer(kit,cast,rods,k,id,data,actor().key)
  }
  const rig=mountDuelRods(kit,rods,poses,seq,prop)
  // Faint shaft shadows through translucent leather, like the single rig.
@@ -382,7 +388,7 @@ function composeSword(mode='show'){
  mountWeapon('staff');mountWeapon('jian')
  gripPlates(kit,palms,fingers,'jian',false,0,swordPin,seq.map(w=>[...w.sword,w.grip]))
  for(const [key,u] of [['rear',0],['lead',staffSpacing]]){
-  gripPlates(kit,palms,fingers,key,true,u,staffPin,seq.map(w=>[...w.staff,true]))
+  gripPlates(kit,palms,fingers,key,true,u,u?leadPin:staffPin,seq.map(w=>[...w.staff,true]))
  }
  if(!sample)swordRack(kit,tools)
  const landing=group(tools,{id:'landing',transform:'translate('+take.impact.C.join(' ')+')'})

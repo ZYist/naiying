@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-134 -32 520 69" data-prop="naiying-prop-3" data-id="spear" data-name="赤缨长枪" data-action="thrust" data-mode="single-rod" data-joint="pivot" data-pins="54 0 636 580" data-grip="0 0" data-wrist="0 16" data-hand="wrap" data-second="108 0" data-second-hand="cradle" data-second-wrist="0 13" data-tip="382 0">
+ <title>赤缨长枪</title>
+ <g stroke="#421b0e" stroke-linejoin="round" stroke-width="2">
+  <path d="M-118 -5H306V5H-118L-130 0Z" fill="#ad3421"/>
+  <path d="M-110 -2H305" stroke="#f4963d" stroke-width="1.5"/>
+  <path d="M-128 0L-117 -7H-98V7H-117Z" fill="#245654"/>
+  <path d="M-115 -6V6M-109 -6V6M-103 -6V6" stroke="#f7bb49"/>
+  <path d="M274 0Q249 -26 216 -14L231 -11Q182 -13 166 11Q195 1 215 8Q189 9 178 22Q209 14 218 19L201 29Q250 28 277 4Z" fill="#b32415"/>
+  <path d="M268 1Q245 -14 227 -13M264 2Q225 -8 193 2M267 3Q244 18 215 21" fill="none" stroke="#ff942f" stroke-width="2.7"/>
+  <path d="M274 -7H301L331 -16L382 0L331 16L301 7H274Z" fill="#22675f"/>
+  <path d="M289 0L331 -11L373 0L331 11Z" fill="#f5d884"/>
+  <path d="M298 0L330 -7L363 0L330 5Z" fill="#9c2e17"/>
+  <path d="M305 0H355" stroke="#fff5be" stroke-width="1.4"/>
+  <rect x="264" y="-8" width="22" height="16" rx="5" fill="#b7732d"/>
+  <path d="M270 -7V7M276 -7V7M281 -7V7" stroke="#f9cc58"/>
+  <rect x="-22" y="-6.5" width="44" height="13" rx="3" fill="#1e5149"/><path d="M-19 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M-13 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M-7 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M-1 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M5 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M11 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/>
+  <rect x="86" y="-6.5" width="44" height="13" rx="3" fill="#1e5149"/><path d="M89 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M95 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M101 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M107 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M113 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/><path d="M119 5l5 -10" stroke="#f8bb54" stroke-width="1.5"/>
+  <path d="M42 -6L54 -8L66 -6V6L54 8L42 6Z" fill="#c87829"/>
+  <path d="M46 -6V6M62 -6V6" stroke="#ffdb6f"/>
+ </g>
+ <circle data-eye="pole" cx="54" cy="0" r="4.5" fill="#803612" stroke="#ffdb7a" stroke-width="2"/>
+</svg>

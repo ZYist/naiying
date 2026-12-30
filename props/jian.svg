@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 -28 230 56" data-prop="naiying-prop-2" data-id="jian" data-mode="dual-rod" data-pins="-34 0 468 580;27 0 589 580" data-joint="dual" data-wrist="-11 -12" data-grip="0 0" data-tip="184 0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 -28 230 56" data-prop="naiying-prop-3" data-name="青锋剑" data-action="duel" data-hand="wrap" data-id="jian" data-mode="dual-rod" data-pins="-34 0 468 580;27 0 589 580" data-joint="dual" data-wrist="-11 -12" data-grip="0 0" data-tip="184 0">
  <title>青锋 · 双刃剑</title>
  <g stroke="#411e11" stroke-width="2" stroke-linejoin="round">
   <path d="M23 -9L149 -6L184 0L149 6L23 9Z" fill="#295b59"/>

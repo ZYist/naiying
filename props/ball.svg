@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-58 -88 116 95" data-prop="naiying-prop-3" data-id="ball" data-name="八瓣绣球" data-action="pass" data-mode="single-rod" data-joint="pivot" data-pins="0 -77 570 580" data-grip="0 0" data-wrist="-22 10" data-hand="scoop" data-mass="0 -35">
+ <title>八瓣绣球</title>
+ <g stroke="#531c12" stroke-width="1.9" stroke-linejoin="round">
+  <path d="M-26 -49Q-47 -57 -53 -34L-42 -37Q-55 -24 -49 -4L-41 -13L-36 -7Q-42 -27 -24 -31M26 -47Q45 -58 52 -30L43 -32L53 -6L45 -12L40 -4Q40 -26 28 -29" fill="#c12717"/>
+  <path d="M-31 -42Q-46 -41 -45 -19M32 -42Q44 -43 45 -22" fill="none" stroke="#f8b93a"/>
+  <path d="M-5 -66Q-13 -83 0 -83Q13 -83 5 -66Z" fill="#d4792e"/>
+  <circle cy="-35" r="35" fill="#c52e1b"/>
+  <g transform="translate(0 -35)">
+   <g transform="rotate(0)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#225c51" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+   <g transform="rotate(45)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#c53120" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+   <g transform="rotate(90)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#225c51" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+   <g transform="rotate(135)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#c53120" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+   <g transform="rotate(180)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#225c51" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+   <g transform="rotate(225)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#c53120" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+   <g transform="rotate(270)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#225c51" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+   <g transform="rotate(315)"><path d="M0 0L-12 -30Q0 -38 12 -30Z" fill="#c53120" stroke="#ffca59" stroke-width="1.6"/>
+   <path d="M0 -30Q13 -20 0 -13Q-13 -20 0 -30Z" fill="#ffce54" stroke-width="1.2"/><circle cy="-22" r="3" fill="#aa301c" stroke="none"/></g>
+  </g><circle cy="-35" r="13" fill="#8f1c13" stroke="#ffd56e"/>
+ </g><g transform="translate(0 -35)" fill="#ffd261" stroke="none"><circle cx="0" cy="-5.5" r="4.7299999999999995" transform="rotate(0)"/><circle cx="0" cy="-5.5" r="4.7299999999999995" transform="rotate(72)"/><circle cx="0" cy="-5.5" r="4.7299999999999995" transform="rotate(144)"/><circle cx="0" cy="-5.5" r="4.7299999999999995" transform="rotate(216)"/><circle cx="0" cy="-5.5" r="4.7299999999999995" transform="rotate(288)"/><circle r="2.75" fill="#28504a"/></g>
+ <circle data-eye="pole" cx="0" cy="-77" r="4.5" fill="#803612" stroke="#ffdb7a" stroke-width="2"/>
+</svg>
