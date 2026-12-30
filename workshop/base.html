@@ -45,7 +45,7 @@ input{accent-color:var(--gold)}
 #skins button{display:flex;text-align:left;align-items:center;gap:9px;padding:8px 10px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
 #skins small{display:block;margin-top:2px}#skins img{width:40px;height:40px;border-radius:100%;background:#fff0c8;object-fit:cover}
 .check{margin-bottom:10px}.check label{display:flex;gap:5px;align-items:center}
-aside .bar:not(:first-child),details{border-top:1px solid var(--line);margin-top:15px}
+#actorDesk .bar:not(:first-child),details{border-top:1px solid var(--line);margin-top:15px}
 summary{cursor:pointer;color:#f0c996;padding-top:12px}
 #knobs label{display:block;margin-top:9px}#knobs input{width:100%;margin:4px 0}#knobs output{float:right}
 textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;font:13px monospace}
@@ -66,10 +66,38 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 #openShow{border-color:#ba824c;color:#ffd18b}
 @media(max-width:620px){#chapters{grid-template-columns:repeat(3,1fr)}#theatre{padding:0 10px 12px}#theatre small{display:none}#theatre button{font-size:12px;padding:6px}header h1{font-size:18px}header button{padding:6px}}
 @media(max-width:380px){header h1{width:100%}#openShow{margin-left:0}}
+[hidden]{display:none!important}
+#deskButton{color:#ffce83;border-color:#ba824c}
+#deskButton[aria-pressed=true]{color:#261614;background:var(--gold)}
+#desk{min-width:0;padding-bottom:6px}
+#desk h2{font-size:20px}#desk .bar{margin:0;padding:12px 0;justify-content:space-between}
+#desk label,#desk input,#desk select{min-width:0}
+#desk select{width:100%;margin:4px 0 8px}
+#desk .check{gap:8px;margin:8px 0}
+#desk .check label{display:flex;gap:4px}
+#desk .knob{display:grid;grid-template-columns:42px auto 54px;align-items:center;margin:9px 0;gap:5px}
+.knob output{text-align:right;font-variant-numeric:tabular-nums}
+#desk output{color:#eac18c}
+#desk .tools{gap:6px;margin-bottom:6px}
+#desk .tools button,#desk .tools label{font-size:13px;padding:6px 8px}
+#deskName{font-size:13px;color:var(--gold);overflow-wrap:anywhere}
+#deskHint{display:block;color:#e6c094;overflow-wrap:anywhere}
+#desk select,#desk button{max-width:100%}
+#deskStatus{color:#ffca81;display:block;overflow-wrap:anywhere}
+#bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#bands button{font-size:13px;padding:5px 1px;background:#21120f;color:#be9e81}
+#bands [aria-pressed=true]{color:#ffd79a;background:#4b2c21;border-color:#986037}
+#bands [aria-pressed=false]{text-decoration:line-through}
+#desk hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#stage.arranging [data-piece]{cursor:move;touch-action:none}
+#stage.arranging #puppet,#stage.arranging #pool,#stage.arranging #canes,#stage.arranging #showThrough,#stage.arranging #glow,#guides{pointer-events:none}
+#stage.arranging [data-piece] *{touch-action:none}
+@media(max-width:940px){main.arranging .gallery{display:none}main.arranging{gap:8px}#desk .knob{margin:5px 0}}
+@media(max-width:620px){header h1{flex:none;white-space:nowrap;width:auto}header small{display:block;text-align:right;font-size:11px;flex:1 0 60%}#openShow{margin:0}#deskButton{margin-left:0}header button{flex:1 0 auto}#deskButton,#openShow,#project,#exp{padding:5px 7px}}
 </style></head>
 <body>
 <header><b>影</b><h1>奶影工坊</h1><small>v/*STUDIO_VERSION*/　/　SVG 皮影戏</small>
-<button class="push" id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<button class="push" id="deskButton" aria-pressed="false">布景</button><button id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
 <main><section class="panel">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" id="stage" aria-label="皮影预览"><g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g></svg>
 <footer>
@@ -82,6 +110,29 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 <div id="choices"></div></div>
 </section>
 <aside class="panel">
+<div id="desk" hidden>
+ <div class="bar"><h2>布景</h2><span id="deskName"></span><button id="leaveDesk">回到排戏</button></div>
+ <div class="row"><label><input id="bare" type="checkbox">空台</label>
+ <label><input type="checkbox" id="weather" checked>环境动态</label>
+ <label><input type="checkbox" id="propPoles">道具签</label></div>
+ <button id="chooseGarden" hidden>切换至分层花园</button>
+ <div id="deskContent">
+  <div class="bar"><b>景物</b><label><input id="hideItem" type="checkbox">隐藏此件</label></div>
+  <select id="itemPicker" aria-label="选择景物"></select>
+  <small id="deskHint"></small>
+  <div id="adjust"></div>
+  <div class="tools"><button id="restoreItem">此件归位</button><button id="allHome">重置整景</button><button id="undoSet">撤销</button></div>
+  <hr>
+  <div class="bar"><b>图层</b><label><input type="checkbox" id="setPins">骨眼与签头</label></div>
+  <div id="bands"></div>
+  <details><summary>调光与影窗</summary><div id="fixLight"></div><div class="check"><label><input type="checkbox" id="safeLine">表演参考区</label><label><input type="checkbox" id="floorLine">台面基准线</label></div></details>
+ </div>
+ <hr>
+ <div class="tools"><label class="file">导入幕景<input id="setFile" type="file" accept=".svg"></label><button id="exportSet">保存幕景</button><button id="sampleSet">下载样板</button></div>
+ <output id="deskStatus" aria-live="polite"></output>
+ <small>幕景 SVG 可重新导入。点顶部「保存工坊」保留所有布置与灯光设置。</small>
+</div>
+<div id="actorDesk">
 <div class="bar"><h2><small>01</small>角色</h2><label class="file push">＋ 导入角色<input id="roleFile" type="file" accept=".svg"></label></div>
 <div id="skins"></div>
 <div class="tools"><button id="assetOut">保存角色 SVG</button><button id="sample">下载角色样板</button></div>
@@ -98,8 +149,8 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 <label><input id="split" type="checkbox">拆解部件</label><button id="save">保存定格</button></div>
 <details><summary>姿态微调</summary><div id="knobs"></div><button id="reset">归零</button></details>
 <details><summary>动作指令 · JSON</summary><textarea id="editor" rows="10"></textarea><button id="apply">载入指令</button> <output id="info"></output></details>
-<details><summary>素材导入说明</summary><p>角色须符合 naiying-1 骨架规范。下载样板，保留部件 ID 和铆点，修改 data-id、data-name、data-version 后导入。</p><p>背景支持 PNG、JPEG、WebP 和静态 SVG，居中裁切至影窗。点击「保存工坊」可将本次素材和动作打包进一个 HTML。说话只演示口型。</p></details>
-</aside></main>
+<details><summary>素材导入说明</summary><p>角色须符合 naiying-1 骨架规范。下载样板，保留部件 ID 和铆点，修改 data-id、data-name、data-version 后导入。</p><p>分层 SVG 请用顶部「布景」导入。普通背景支持 PNG、JPEG、WebP 和静态 SVG，居中裁切至影窗。点击「保存工坊」可将本次素材和动作打包进一个 HTML。说话只演示口型。</p></details>
+</div></aside></main>
 <dialog id="theatre" aria-labelledby="playTitle">
  <div class="bar"><h2 id="playTitle">笑满影窗</h2><small>奶影与奶花　·　<span id="showLength"></span></small>
  <button class="push" id="dismiss">返回工坊</button></div>

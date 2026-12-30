@@ -2,13 +2,18 @@ const fs=require('node:fs'),path=require('node:path')
 process.chdir(path.resolve(__dirname,'..'))
 const read=f=>fs.readFileSync(f,'utf8')
 const scripts=['tools/legs','tools/rig','stage/scenes','stage/paper','stage/controls',
- 'workshop/laugh','workshop/library','workshop/motion','workshop/marks','workshop/showcase','workshop/app']
+ 'workshop/laugh','workshop/library','workshop/scenery','workshop/arrange','workshop/motion','workshop/marks','workshop/showcase','workshop/app']
 const characters=JSON.parse(read('characters/catalog.json')).map(({id,version})=>{
  const svg=read('characters/'+id+'/'+version+'.svg')
  if(!svg.includes('data-id="'+id+'"')||!svg.includes('data-version="'+version+'"'))throw Error('Asset mismatch: '+id)
  return svg
 })
-const assets={studioVersion:require('../package.json').version,characters,sample:read('characters/template.svg'),backgrounds:[]}
+const sets=JSON.parse(read('stage/catalog.json')).map(({id,version})=>{
+ const svg=read('stage/'+id+'/'+version+'.svg')
+ if(!svg.includes('data-id="'+id+'"')||!svg.includes('data-version="'+version+'"'))throw Error('Scene mismatch: '+id)
+ return svg
+})
+const assets={sets,setCount:sets.length,layouts:{},stageSample:read('stage/template.svg'),studioVersion:require('../package.json').version,characters,sample:read('characters/template.svg'),backgrounds:[]}
 fs.writeFileSync('index.html',read('workshop/base.html')
  .replaceAll('/*STUDIO_VERSION*/',assets.studioVersion)
  .replace('/*LICENSE*/',()=>read('LICENSE').trim())

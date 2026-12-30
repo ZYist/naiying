@@ -143,7 +143,7 @@ for(const index of [0,1,builtins]){
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
  let worst=0
  const feet={}
- const parts=[...new Set([...svg.querySelectorAll('animateTransform')].map(el=>el.parentNode.id))]
+ const parts=[...new Set([...svg.querySelectorAll('#puppet animateTransform,#canes animateTransform,#pool animateTransform')].map(el=>el.parentNode.id))]
  const pins=[
    ['head',-19,-31,'jaw'],['farHand',0,0,'fist'],['torso',0,-55,'chest',0,-55],['torso',-16,-55,'belly'],
    ['torso',-19,-9,'thighL'],['torso',23,-9,'thighR'],

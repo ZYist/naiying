@@ -32,6 +32,7 @@ function stageThumbnails(){
  const current=$('background').value
  stages.forEach((_,i)=>stageThumbnail($('choices').children[i]))
  setStage(current)
+ draw()
 }
 function stageThumbnail(b){
   setStage(b.dataset.scene)
@@ -41,5 +42,6 @@ function stageThumbnail(b){
   b.prepend(img)
 }
 function syncStage(){
+ refreshDesk()
  for(const b of $('choices').children)b.setAttribute('aria-pressed',b.dataset.scene===$('background').value)
 }

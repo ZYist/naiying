@@ -1,14 +1,35 @@
-# 奶影工坊 v1.2.1 · 笑满影窗
+# 奶影工坊 v1.3.0-garden.1 · 花园戏台样板
+
+打开本分支的 [index.html](index.html)，点「布景」，即可从七层里挑一件景物拖动。勾选「空台」和「道具签」，看一只彩蝶怎样从梅梢飞起。勾选「骨眼与签头」，可单步查看签头如何跟随蝶身。把西侧牡丹拖到脚前，再把花栏拖到同处，可以看出影偶前后的遮挡关系。
+
+[幕景与操签规范](stage/FORMAT.md)　·　[花园分层原件](stage/garden/1.0.svg)　·　[双签练习样板](stage/template.svg)　·　[角色规范](characters/FORMAT.md)
+
+![花园戏台与奶影](stage/previews/naiying-garden.jpg)
+
+本次只改花园戏台。其余五景仍使用旧版绘制流程。奶影、奶花都保留 1.2.1 版。下面的发行包和历史视频仍指向原有正式版。新样板可直接离线使用，也可以从这个分支重新构建。
+
+### 重建样板演示
+
+安装下文列出的 Node.js 依赖和 Chromium，准备 FFmpeg 及 Noto CJK 字体。传入旧版离线工坊可重做同帧对照。图集、演示视频和可独立播放的两个 SVG 均写入 `renders/garden/`。
+
+```sh
+npm run showcase
+npm test
+node tools/garden-review.cjs ./old-index.html
+node tools/garden-demo.cjs | ffmpeg -f image2pipe -framerate 30 -vcodec mjpeg -i - -pix_fmt yuv420p -c:v libx264 -crf 15 -movflags +faststart renders/garden/garden-demo.mp4
+```
+
+## 正式版 v1.2.1 · 笑满影窗
 
 一张影窗，两副影偶，六幅幕景。打开离线 HTML，给奶影和奶花排一段皮影戏，再导出能循环播放的 SVG。
 
 **[下载离线工坊 v1.2.1](https://github.com/ZYist/naiying/raw/downloads/naiying-studio-v1.2.1.zip)**　·　[发行说明](https://github.com/ZYist/naiying/releases/tag/studio/v1.2.1)　·　[30 式动作图谱](actions.jpg)　·　[角色 SVG 规范](characters/FORMAT.md)　·　[MIT 许可](LICENSE)
 
-[![《笑满影窗》双人皮影戏。左边的奶影和右边的奶花一起捧腹大笑。](showcase.svg)](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)
+[![《笑满影窗》双人皮影戏。左边的奶影和右边的奶花一起捧腹大笑。](showcase.svg)](showcase.svg)
 
 **《笑满影窗》**　奶影刚笑弯了腰，奶花又仰起了头。两人好不容易站稳，便要比一比谁的台步更稳，谁的跟头翻得更好。
 
-[单独播放 SVG](https://raw.githubusercontent.com/ZYist/naiying/main/showcase.svg)　·　[观看 MP4](https://github.com/ZYist/naiying/raw/downloads/naiying-showcase-v1.2.1.mp4)　·　[六景图录](stage/gallery.jpg)　·　[动作谱与参考](ACTIONS.md)
+[播放本分支的双人展演](showcase.svg)　·　[观看 MP4](https://github.com/ZYist/naiying/raw/downloads/naiying-showcase-v1.2.1.mp4)　·　[六景图录](stage/gallery.jpg)　·　[动作谱与参考](ACTIONS.md)
 
 全片 53.6 秒，六折戏里穿插了全部 30 个动作，静音循环。页面只显示首帧时，可以在浏览器中单独打开 SVG，或播放 MP4。
 

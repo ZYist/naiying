@@ -97,10 +97,26 @@ function composeShow(){
  const defs=$('scene').firstElementChild.cloneNode(true)
  root.append(defs)
  const scenery=group(root,{transform:'scale('+sx+' 1)'})
+ const foreground=makeG()
+ foreground.setAttribute('transform','scale('+sx+' 1)')
+ let start=0
  programme.forEach(([id],j)=>{
   setStage(id)
+  if(setNow){applySet(true);prepareSet()}
   const stage=$('backdrop').cloneNode(true)
-  prefixIds(stage,'scene'+j+'-')
+  if(setNow){
+   const front=$('overstage').cloneNode(true)
+   front.removeAttribute('style')
+   // Translate the garden's side pieces into a wider opening, without stretching the leather.
+   for(const layer of [stage,front])layer.setAttribute('transform','scale('+(1/sx)+' 1)')
+   const both=makeG()
+   both.append(stage,front)
+   bakeSet(both,showLength,seconds,start,programme[j][2])
+   prefixIds(both,'scene'+j+'-')
+   animate(front,'opacity',period(j))
+   foreground.append(front)
+  }else prefixIds(stage,'scene'+j+'-')
+  start+=programme[j][2]
   animate(stage,'opacity',period(j))
   scenery.append(stage)
  })
@@ -117,6 +133,7 @@ function composeShow(){
   const canes=$('canes').cloneNode(true)
   canes.removeAttribute('style')
   const shadow=$('pool').cloneNode()
+  shadow.removeAttribute('style');puppet.removeAttribute('style')
   layer.append(shadow,puppet)
   caneLayer.append(canes)
   for(const wrap of [layer,caneLayer]){
@@ -136,6 +153,7 @@ function composeShow(){
   prefixIds(layer,id+'-')
   layer.id=id
  }
+ root.append(foreground)
  const frame=group(root,{transform:'scale('+sx+' 1)'})
  frame.append($('frame').cloneNode(true))
  const plaque=group(root,{fill:'#ffdda3','font-family':'Noto Serif CJK SC, Songti SC, SimSun, serif','text-anchor':'middle','font-weight':600})
@@ -193,10 +211,9 @@ function showControls(){
   wasRunning=run
   pause(true)
   try{
-   if(!movie){
-    movie=makeShow()
-    $('screening').append(movie)
-   }
+   if(movie)movie.remove()
+   movie=makeShow()
+   $('screening').append(movie)
    modal.showModal()
    movie.setCurrentTime(0)
    movie.unpauseAnimations()

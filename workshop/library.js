@@ -92,6 +92,13 @@ function appendBackdrop({id,name,url}){
 library.backgrounds.forEach(appendBackdrop)
 async function importBackdrop(file){
  if(file.size>20*1024*1024)throw Error('请使用 20 MB 以内的图片')
+ if(file.type==='image/svg+xml'||/\.svg$/i.test(file.name)){
+  const src=await file.text()
+  if(/<svg\b[^>]*\bdata-stage\s*=/.test(src)){
+   loadSetFile(src)
+   return
+  }
+ }
  const img=new Image(),src=URL.createObjectURL(file)
  try{
   img.src=src

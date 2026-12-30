@@ -6,6 +6,7 @@ function draw(){
  }
  updatePaths(t)
  $('guides').innerHTML=($('bones').checked?bones(t):'')+($('anchors').checked&&!$('split').checked?marks(m):'')
+ deskMarks()
  $('time').value=Math.floor(t*fps+1e-6)
  $('clock').textContent=t.toFixed(2)+' / '+dur[act].toFixed(2)+' s'
  $('now').textContent=names[clipAt(Math.floor(t*fps+1e-6))[0]]
@@ -97,7 +98,11 @@ function sliders(){mods.forEach((v,i)=>{$('v'+i).textContent=v;$('m'+i).value=v}
 mods.forEach((_,i)=>$('m'+i).oninput=e=>{pause(true);mods[i]=+e.target.value;sliders()})
 $('reset').onclick=()=>{mods.fill(0);t=0;pause(true);sliders()}
 const title=()=>actor().id+'-v'+actor().version+'-'+sceneName()+'-'+names[act]
-$('save').onclick=()=>download(title()+'-定格.svg',new XMLSerializer().serializeToString($('stage')))
+$('save').onclick=()=>{
+ const still=$('stage').cloneNode(true)
+ still.querySelector('#deskMarks')?.remove()
+ download(title()+'-定格.svg',xmlText(still))
+}
 $('exp').onclick=()=>download(title()+'.svg',encode())
 function loadPreset(o){
  const a=names.indexOf(o.action==='连播'?'全部连播':o.action)
@@ -120,6 +125,6 @@ function tick(n){
  if(run){t=(t+Math.min(.1,(n-last)/1000)*$('speed').value)%dur[act];draw()}
  last=n;requestAnimationFrame(tick)
 }
-stageControls();actorMenu();assetControls();build();stageThumbnails();sync()
+setupDesk();stageControls();actorMenu();assetControls();build();stageThumbnails();sync()
 if(library.preset)loadPreset(library.preset)
 requestAnimationFrame(tick)

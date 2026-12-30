@@ -60,6 +60,7 @@ ${repeat(2,i=>`<path stroke="${i?'#391006':'#fffbe2'}" opacity=".32" stroke-widt
  <ellipse id="glow" cx="448" cy="290" rx="403" ry="347" fill="url(#bloom)" opacity=".28"/>
  <ellipse id="pool" cx="445" cy="569" rx="114" ry="8" fill="#703206" opacity=".17"/>
  ${puppet}
+ <g id="overstage"></g>
  <g id="frame">
  <path fill="#331315" fill-rule="evenodd" d="M0 0H900V660H0ZM28 33V584H872V33Z"/>
  <path fill="none" stroke="#b26a32" stroke-width="2" d="M8 8H892V599H8ZM24 29H876V589H24ZM0 653H900"/>
@@ -79,6 +80,11 @@ function setStage(id){
  const stops=stage.colors.map((color,i)=>`<stop offset="${[0,.38,.74,1][i]}" stop-color="#${color}"/>`).join('')
  $('stage').dataset.scene=id
  $('background').value=id
+ if(mountSet(stage)){
+  prepareSet()
+  tickSet(t)
+  return
+ }
  $('backdrop').innerHTML=`<defs><radialGradient id="lampLight" cx=".5" cy=".47" r=".68">${stops}</radialGradient></defs>
  <rect width="900" height="660" fill="url(#lampLight)"/>
  <g id="landscape" stroke-linejoin="round" stroke-linecap="round">${stage.draw()}</g>`
@@ -87,7 +93,7 @@ function setStage(id){
 function lightAt(time){
  const depth=typeof track==="function"?(track(time).depth||0):0,x=time/dur[act]*2*pi
  const on=$('lighting').checked&&!$('split').checked
- return [on?(.28+.09*Math.sin(3*x)+.04*Math.cos(11*x)):0,on?.31+1.45*depth:0,on?448+17*Math.sin(2*x):448]
+ return [on?(setNow?setNow.settings.glow/100:1)*(.28+.09*Math.sin(3*x)+.04*Math.cos(11*x)):0,on?.31+1.45*depth:0,on?448+17*Math.sin(2*x):448]
 }
 const effects=[['glow','opacity'],['soften','stdDeviation'],['glow','cx']]
 function light(t){let v=lightAt(t);effects.forEach(([id,k],j)=>$(id).setAttribute(k,v[j].toFixed(3)))}
@@ -99,5 +105,14 @@ function exportLight(copy){
  copy.querySelector('#'+id).append(el)
  })
 }
-function updatePaths(t){light(t);$("canes").style.display=$("split").checked||!$("rods").checked?"none":"";$("landscape").style.display=$("land").checked?"":"none";}
-function exportPaths(copy){exportLight(copy)}
+function updatePaths(t){
+ tickSet(t)
+ const visible=$('land').checked
+ $('overstage').style.display=visible?'':'none'
+ $('scene').lastElementChild.setAttribute('opacity',setNow?setNow.settings.grain/100:.48)
+ for(const id of ['puppet','pool','showThrough'])if($(id))$(id).style.display=bare?'none':''
+ light(t);$("canes").style.display=bare||$("split").checked||!$("rods").checked?"none":"";$("landscape").style.display=$("land").checked?"":"none";}
+function exportPaths(copy){
+ exportLight(copy)
+ bakeSet(copy,frames[act],dur[act]/Number($('speed').value))
+}

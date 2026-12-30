@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" data-stage="naiying-stage-1" data-id="spring" data-name="春云样板" data-version="1.0" data-frames="162">
+<title>春云 · 双签与悬挂练习</title>
+<defs>
+  <radialGradient id="skyPaint" r=".66"><stop stop-color="#fffbe6"/><stop offset="1" stop-color="#eaaf6c"/></radialGradient>
+</defs>
+<g id="stage-sky">
+  <g id="sky" data-name="天光" data-kind="sky" data-mode="fixed" data-pivot="450 330">
+    <rect width="900" height="660" fill="url(#skyPaint)"/>
+  </g>
+</g>
+<g id="stage-far">
+  <g id="mist" data-name="云片" data-kind="cloud" data-mode="dual-rod" data-pivot="242 150" data-pins="166 163 38 630;295 162 280 650" data-keys="0 0 0 0;60 63 -20 4;87 63 -20 4;155 0 0 0;162 0 0 0">
+    <path d="M115 165H337Q341 124 264 140C267 63 138 79 165 152H125Z" fill="#fdd79a" stroke="#98502a" stroke-width="3"/>
+  </g>
+</g>
+<g id="stage-mid"/>
+<g id="stage-ground"/>
+<g id="stage-props-back">
+  <g id="disk" data-name="悬玉" data-kind="ornament" data-mode="hanging" data-pivot="713 36" data-keys="0 0 0 -6;50 0 0 8;105 0 0 -5;162 0 0 -6">
+    <path stroke="#743826" d="M713 36V163" stroke-width="3"/>
+    <circle cx="713" cy="187" r="25" stroke="#165d51" fill="none" stroke-width="17"/>
+  </g>
+</g>
+<g id="stage-props-front"/>
+<g id="stage-front"/>
+</svg>
