@@ -154,10 +154,45 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
  #holdStage .holdFiles{display:grid;grid-template-columns:1fr 1fr;text-align:center}
  #holdStage .holdFiles button{margin:0}
 }
+#gifOpen{color:#ffda94;border-color:#c98747;background:#65251b;font-weight:600}
+#gifDialog{width:min(844px,96vw);padding:0 22px 18px;color:#ffe8c5;background:#261715;border:1px solid #9d6b3e;border-radius:14px}
+#gifDialog::backdrop{background:#0e0807df}
+#gifDialog .bar{padding:16px 0}
+#gifForm{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#gifDialog figure,#gifDialog fieldset{border:0;margin:0;padding:0;min-width:0}
+#gifDialog fieldset{display:grid;gap:12px;align-content:start}
+#gifDialog label:not(.file){display:grid;gap:5px;font-size:13px;color:#f3c58d;min-width:0}
+#gifDialog .duo{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+#gifDialog :is(input:not([type=file]),select){font:inherit;min-width:0;width:100%;margin:0}
+#gifDialog :is(input:not([type=range],[type=file]),select){border:1px solid #694933;background:#39241f;color:#ffedcc;border-radius:6px;padding:8px 10px}
+#gifDialog :disabled{cursor:default;opacity:.55}
+#gifPaper{display:grid;place-items:center;aspect-ratio:1;border-radius:9px;overflow:hidden;background:repeating-conic-gradient(#ebd9b8 0 25%,#f6e8cb 0 50%) 50% / 22px 22px}
+#gifPaper>*{display:block;width:100%;height:auto}
+#gifSeek{display:flex;align-items:center;gap:10px;margin-top:10px;font-variant-numeric:tabular-nums}
+#gifStamp{white-space:nowrap}
+#gifDialog progress{accent-color:var(--gold);width:100%;height:8px}
+#gifStatus{display:block;min-height:1.7em;color:#ffcf85;overflow-wrap:anywhere}
+#gifName{display:block;margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd894}
+#gifBottom{border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+#gifBottom button{min-width:100px}
+#gifHelp{flex:1;min-width:160px}
+@media(max-width:1100px){header button{font-size:13px;padding:7px 9px}}
+@media(max-width:680px){
+ #gifDialog{padding:0 12px 12px}
+ #gifForm{grid-template-columns:1fr;gap:10px}
+ #gifDialog .bar{padding:10px 0;gap:6px}
+ #gifDialog h2{font-size:16px;letter-spacing:0}
+ #gifDialog .bar :is(button,.file){padding:6px 7px;font-size:12px}
+ #gifDialog fieldset{gap:8px}
+ #gifPaper{width:min(54vw,27vh);margin:auto}
+ #gifName{text-align:center;margin-bottom:6px}
+ #gifHelp{flex-basis:100%;font-size:11px;letter-spacing:0}
+ #gifBottom button{flex:1}
+}
 </style></head>
 <body>
 <header><b>影</b><h1>奶影工坊</h1><small>v1.3.0　/　SVG 皮影戏</small>
-<button class="push" id="deskButton" aria-pressed="false">布景</button><button id="openProps">持具小戏</button><button id="openSword">奶影学剑</button><button id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<button class="push" id="deskButton" aria-pressed="false">布景</button><button id="openProps">持具小戏</button><button id="openSword">奶影学剑</button><button id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button><button id="gifOpen">SVG 转 GIF</button></header>
 <main><section class="panel">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" id="stage" aria-label="皮影预览"><g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g></svg>
 <footer>
@@ -232,7 +267,7 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
  <div class="row holdFiles">
   <label class="file">导入道具 SVG<input type="file" id="holdIn" accept=".svg,image/svg+xml"></label>
   <button id="holdRaw">下载道具原件</button><button id="holdProof">保存检查 SVG</button>
-  <button id="holdOut" class="push gold">保存演出 SVG</button>
+  <button id="holdGif">制作 GIF</button><button id="holdOut" class="push gold">保存演出 SVG</button>
  </div>
  <output id="holdMessage" role="status"></output>
 </dialog>
@@ -253,7 +288,7 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
   <select id="duelRate" aria-label="学剑播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
   <button id="duelRods" aria-pressed="false" aria-controls="rodTools">操签检查</button>
   <button id="duelPins" aria-pressed="false">骨眼与握位</button>
-  <button class="push" id="duelSave">保存动态 SVG</button>
+  <button class="push" id="duelGif">制作 GIF</button><button id="duelSave">保存动态 SVG</button>
  </div>
  <div id="rodTools" hidden>
   <select id="rodFilter" aria-label="突出显示操签">
@@ -274,7 +309,41 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
  <div class="row"><button id="showToggle">暂停</button>
  <input type="range" min="0" max="0" value="0" aria-label="展演进度" id="seekShow">
  <output id="showClock"></output>
- <button id="saveShow">保存展演 SVG</button></div>
+ <button id="showGif">制作 GIF</button><button id="saveShow">保存展演 SVG</button></div>
+</dialog>
+<dialog id="gifDialog" aria-labelledby="gifTitle">
+ <div class="bar"><h2 id="gifTitle">SVG 转 GIF</h2>
+  <button class="push" id="gifReset">当前演出</button>
+  <label class="file">导入动态 SVG<input id="gifFile" type="file" accept=".svg,image/svg+xml"></label>
+  <button id="gifClose">关闭</button>
+ </div>
+ <div id="gifForm">
+  <figure>
+   <output id="gifName"></output>
+   <div id="gifPaper"><canvas id="gifCanvas" width="320" height="320" aria-label="GIF 取景预览"></canvas><img id="gifResult" alt="生成的循环 GIF" hidden></div>
+   <div id="gifSeek"><input type="range" id="gifScrub" aria-label="预览片段" min="0" max="1" step="0.01" value="0"><output id="gifStamp"></output></div>
+   <progress hidden id="gifProgress" value="0" max="1" aria-label="生成进度"></progress>
+  </figure>
+  <fieldset id="gifOptions">
+   <label>取景<select id="gifMode"><option value="sticker">透明角色 · 不含操签</option><option value="square">方形裁切 · 保留幕景</option><option value="full">完整画面 · 原比例</option></select></label>
+   <div class="duo" id="gifCrop">
+    <label>水平位置<input id="gifPan" type="range" min="0" max="100" value="50"></label>
+    <label>放大倍率<input id="gifZoom" type="range" min="100" max="200" value="100"></label>
+   </div>
+   <div class="duo">
+    <label>起点（秒）<input id="gifStart" type="number" step="0.01" min="0" value="0"></label>
+    <label>时长（最多 8 秒）<input id="gifLength" type="number" step="0.01" min="0.1" max="8" value="3"></label>
+   </div>
+   <div class="duo">
+    <label>长边<select id="gifSize"><option>240</option><option selected>320</option><option>480</option></select></label>
+    <label>每秒帧数<select id="gifRate"><option>10</option><option selected>15</option><option>20</option></select></label>
+   </div>
+   <label>配字（可选）<input id="gifText" type="text" maxlength="16" placeholder="输入表情包文字"></label>
+   <output id="gifStatus" role="status"></output>
+  </fieldset>
+ </div>
+ <div class="row" id="gifBottom"><small id="gifHelp">拖动时间轴预览。支持工坊导出的动态 SVG，全部在本机处理。</small>
+  <button id="gifMake" class="gold">生成 GIF</button><button id="gifSave" disabled>下载 GIF ↓</button></div>
 </dialog>
 <details class="license"><summary>© 2026 ZYist　·　MIT License</summary>
 <p>工坊软件及随附文档采用 MIT 许可证。第三方角色及素材的权利归各自权利人所有。</p>
@@ -2656,6 +2725,11 @@ function showControls(){
   else movie.pauseAnimations()
  }
  $('seekShow').oninput=e=>{movie.pauseAnimations();movie.setCurrentTime(e.target.value/fps)}
+ $('showGif').onclick=()=>{
+  const resume=!movie.animationsPaused()
+  movie.pauseAnimations()
+  openGif(xmlText(movie),'笑满影窗',()=>{if(resume)movie.unpauseAnimations()},movie.getCurrentTime()%seconds)
+ }
  $('saveShow').onclick=()=>download('笑满影窗.svg',new XMLSerializer().serializeToString(movie))
 }
 showControls()
@@ -3224,11 +3298,18 @@ function swordControls(){
  bar.oninput=()=>go(+bar.value)
  $('duelClose').onclick=()=>modal.close()
  modal.onclose=()=>{cancelAnimationFrame(raf);movie.remove();pause(!wasRunning)}
- $('duelSave').onclick=()=>{
+ function film(){
   const copy=movie.cloneNode(true)
   copy.querySelector('#duel-guide').remove()
   copy.querySelector('#duel-inspection').remove()
-  download('奶影学剑'+(studyMode(mode)?'-'+studyTitle[mode]:'')+'.svg',xmlText(copy))
+  return xmlText(copy)
+ }
+ const filmName=()=>'奶影学剑'+(studyMode(mode)?'-'+studyTitle[mode]:'')
+ $('duelSave').onclick=()=>download(filmName()+'.svg',film())
+ $('duelGif').onclick=()=>{
+  const resume=running
+  go(frame)
+  openGif(film(),filmName(),()=>go(frame,resume),(frame-first)/fps)
  }
 }
 swordControls()
@@ -3721,11 +3802,18 @@ function holdPlayer(){
  $('holdZoom').onclick=()=>{zoom=!zoom;inspect()}
  scope.onchange=cut.onchange=inspect
  $('holdRaw').onclick=()=>download(p.id+'.svg',p.source)
- for(const [id,proof] of [['holdProof',true],['holdOut',false]])$(id).onclick=()=>{
+ function film(proof){
   const clone=svg.cloneNode(true)
   clone.setAttribute('viewBox','0 0 1140 660')
   for(const layer of ['heels','fingers','object'])clone.querySelector('#play-'+layer).removeAttribute('display')
-  download(p.name+(proof?'-操签':'-演出')+'.svg',propExport(clone,proof))
+  return propExport(clone,proof)
+ }
+ for(const [id,proof] of [['holdProof',true],['holdOut',false]])$(id).onclick=()=>
+  download(p.name+(proof?'-操签':'-演出')+'.svg',film(proof))
+ $('holdGif').onclick=()=>{
+  const resume=playing
+  go(f)
+  openGif(film(false),p.name,()=>go(f,resume))
  }
  $('holdIn').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
@@ -3747,6 +3835,403 @@ function holdPlayer(){
  }
 }
 holdPlayer()
+
+// A small GIF89a writer for the offline studio. Reserve index 0 for transparency.
+// Use one palette for the loop so colours don't flicker between adjacent frames.
+function gifPalette(samples){
+ const hist=new Uint32Array(32768)
+ const bin=(r,g,b)=>(r>>3)<<10|(g>>3)<<5|(b>>3)
+ for(const pixels of samples){
+  for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>=128)hist[bin(pixels[i],pixels[i+1],pixels[i+2])]++
+ }
+ const colors=[]
+ for(let i=0;i<hist.length;i++)if(hist[i])colors.push([(i>>10)*8+4,((i>>5)&31)*8+4,(i&31)*8+4,Math.sqrt(hist[i])])
+ if(!colors.length)colors.push([0,0,0,1])
+ function box(points){
+  const means=[0,0,0],squares=[0,0,0]
+  let weight=0
+  for(const p of points){
+   weight+=p[3]
+   for(let i=0;i<3;i++){means[i]+=p[i]*p[3];squares[i]+=p[i]*p[i]*p[3]}
+  }
+  const variance=squares.map((v,i)=>(v-means[i]*means[i]/weight)*[.9,1.2,.7][i])
+  const score=points.length>1?Math.max(...variance):0
+  return {points,score,axis:variance.indexOf(score),weight,rgb:means.map(v=>Math.round(v/weight))}
+ }
+ const boxes=[box(colors)]
+ while(boxes.length<255){
+  const b=boxes.reduce((a,x)=>a.score>x.score?a:x)
+  if(!b.score)break
+  const p=b.points.sort((a,c)=>a[b.axis]-c[b.axis])
+  let n=0,total=0
+  while(n<p.length-1&&total<b.weight/2)total+=p[n++][3]
+  boxes.splice(boxes.indexOf(b),1,box(p.slice(0,n)),box(p.slice(n)))
+ }
+ const table=new Uint8Array(768),lut=new Uint8Array(32768)
+ boxes.forEach((b,i)=>table.set(b.rgb,3*(i+1)))
+ function index(pixels){
+  const result=new Uint8Array(pixels.length/4)
+  for(let i=0;i<pixels.length;i+=4){
+   if(pixels[i+3]<128)continue
+   const r=pixels[i],g=pixels[i+1],b=pixels[i+2],key=bin(r,g,b)
+   if(!lut[key]){
+    let min=Infinity
+    for(let j=3;j<=boxes.length*3;j+=3){
+     const d=2*(r-table[j])**2+3*(g-table[j+1])**2+(b-table[j+2])**2
+     if(d<min){min=d;lut[key]=j/3}
+    }
+   }
+   result[i/4]=lut[key]
+  }
+  return result
+ }
+ return {table,index}
+}
+function gifWriter(width,height,palette){
+ const parts=[]
+ const word=n=>[n&255,n>>8]
+ const bytes=(...v)=>parts.push(Uint8Array.from(v))
+ const ascii=s=>parts.push(new TextEncoder().encode(s))
+ ascii('GIF89a')
+ bytes(...word(width),...word(height),247,0,0)
+ parts.push(palette.table)
+ bytes(33,255,11);ascii('NETSCAPE2.0');bytes(3,1,0,0,0)
+ // GIF LZW codes are packed low bits first. The decoder adds its first
+ // dictionary entry one output code later than the encoder.
+ function imageData(data){
+  const out=[],dict=new Map()
+  let bits=9,next=258,pending=0,count=0
+  function emit(code){
+   pending|=code<<count;count+=bits
+   while(count>=8){out.push(pending&255);pending>>>=8;count-=8}
+   if(next===1<<bits&&bits<12)bits++
+  }
+  emit(256)
+  let prefix=data[0]
+  for(let i=1;i<data.length;i++){
+   const value=data[i],key=(prefix<<8)|value,found=dict.get(key)
+   if(found!==undefined){prefix=found;continue}
+   emit(prefix)
+   if(next<4096)dict.set(key,next++)
+   else {emit(256);bits=9;next=258;dict.clear()}
+   prefix=value
+  }
+  emit(prefix);emit(257)
+  if(count)out.push(pending&255)
+  const stream=new Uint8Array(out.length+Math.ceil(out.length/255)+2)
+  let pos=0
+  stream[pos++]=8
+  for(let i=0;i<out.length;i+=255){
+   const block=out.slice(i,i+255)
+   stream[pos++]=block.length
+   stream.set(block,pos);pos+=block.length
+  }
+  parts.push(stream)
+ }
+ let lastFrame,lastControl,firstClear
+ function add(pixels,delay){
+  const indices=palette.index(pixels)
+  const clear=indices.includes(0)
+  // Disposal belongs to the preceding frame. Erase its entire rectangle
+  // before compositing a frame with holes, including at the loop boundary.
+  if(!lastControl)firstClear=clear
+  else if(clear)lastControl[3]=9
+  // On opaque stages, skip unchanged pixels. Transparent stickers instead
+  // restore the full canvas between frames, preventing trails.
+  let coded=indices
+  if(lastFrame&&!clear){
+   coded=indices.slice()
+   for(let i=0;i<coded.length;i++)if(indices[i]===lastFrame[i])coded[i]=0
+  }
+  lastFrame=clear?null:indices
+  bytes(33,249,4,clear?9:5,...word(delay),0,0)
+  lastControl=parts.at(-1)
+  bytes(44,0,0,0,0,...word(width),...word(height),0)
+  imageData(coded)
+ }
+ function finish(){
+  if(firstClear)lastControl[3]=9
+  return new Blob([...parts,Uint8Array.of(59)],{type:'image/gif'})
+ }
+ return {add,finish}
+}
+
+// Read the studio's SMIL subset into an inert XML tree. Imported nodes are
+// never mounted in the page. Only static snapshots reach the image decoder.
+function gifSource(source){
+ const fail=message=>{throw Error(message)}
+ if(source.length>12*1024*1024||/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(source))fail('请使用 12 MB 以内、不含外部声明的独立 SVG')
+ const doc=new DOMParser().parseFromString(source,'image/svg+xml'),svg=doc.documentElement
+ if(doc.querySelector('parsererror')||svg.localName!=='svg')fail('无法读取 SVG，请检查文件格式')
+ const tags=new Set([...allowedTags,'text','tspan','filter','feDropShadow','feGaussianBlur','image','animate','animateTransform'])
+ const nodes=[svg,...svg.querySelectorAll('*')]
+ if(nodes.length>40000)fail('图形过于复杂，请缩短片段')
+ const get=(el,k)=>el.getAttribute(k)
+ for(const el of nodes){
+  if(el.namespaceURI!==xmlNS||!tags.has(el.tagName))fail('不支持的 SVG 元素 · '+el.tagName)
+  for(const a of el.attributes){
+   const v=a.value
+   if(/^on/i.test(a.localName)||a.localName==='base'||/[\\]|\/\*/.test(v))fail('不支持事件、外部资源或样式转义')
+   if(a.localName==='style'&&!/^\s*(display:\s*(none|inline)\s*;?)?\s*$/.test(v))fail('仅支持 SVG 属性和简单显隐样式')
+   if(a.localName==='href'&&!(el.tagName==='use'&&/^#[\w.-]+$/.test(v))&&
+      !(el.tagName==='image'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)))fail('仅支持 SVG 内部引用及内嵌位图')
+   if(/url\s*\(/i.test(v)&&!/^url\(#[\w.-]+\)$/.test(v))fail('请移除外链')
+  }
+ }
+ const numbers=v=>v.trim().split(/[ ,\s]+/).map(Number)
+ const box=get(svg,'viewBox')?numbers(get(svg,'viewBox')):[0,0,parseFloat(get(svg,'width')),parseFloat(get(svg,'height'))]
+ if(box.length!==4||!box.every(Number.isFinite)||box[2]<=0||box[3]<=0)fail('SVG 需要有效的 viewBox 或宽高')
+ const tracks=[],bases=new Map()
+ let duration=0
+ for(const a of svg.querySelectorAll('animate,animateTransform')){
+  const el=a.parentNode,attr=get(a,'attributeName'),type=get(a,'type'),mode=get(a,'calcMode')||'linear'
+  const transform=a.tagName==='animateTransform'
+  if(transform?attr!=='transform'||!['translate','rotate','scale','skewX','skewY'].includes(type):
+    !/^(opacity|fill-opacity|stroke-opacity|stroke-width|stdDeviation|points|x|y|[xy][12]|c[xy]|r[xy]?|width|height|fill|stroke)$/.test(attr))
+   fail('暂不支持动画属性 · '+attr)
+  if(!['linear','discrete'].includes(mode)||a.hasAttribute('end')||a.hasAttribute('repeatDur')||get(a,'accumulate')==='sum'||
+    !/^(0+(\.0+)?(ms|s)?)?$/.test(get(a,'begin')||''))fail('仅支持从零开始的线性或逐帧动画')
+  const time=/^([0-9]*\.?[0-9]+)(ms|s)?$/.exec(get(a,'dur')||'')
+  const seconds=time&&+time[1]/(time[2]==='ms'?1000:1)
+  if(!seconds||seconds>3600)fail('请设置有效的动画时长 dur')
+  const repeat=get(a,'repeatCount')||'1',loops=repeat==='indefinite'?Infinity:Number(repeat)
+  if(!(loops>0))fail('动画重复次数无效')
+  duration=Math.max(duration,seconds)
+  const values=get(a,'values')?.replace(/;\s*$/,'').split(';').map(v=>v.trim())||[get(a,'from'),get(a,'to')]
+  if(!values.every(Boolean))fail('请使用 values 或 from / to 声明动画')
+  const times=get(a,'keyTimes')?.split(';').map(Number)||
+   values.map((_,i)=>i/(mode==='discrete'?values.length:Math.max(values.length-1,1)))
+  if(times.length!==values.length||times[0]!==0||!times.every((v,i)=>v>=0&&v<=1&&(!i||v>=times[i-1])))fail('动画关键帧与时间不匹配')
+  const color=attr==='fill'||attr==='stroke'
+  let vectors
+  if(mode==='linear'&&values.length>1){
+   vectors=values.map(v=>{
+    if(!color)return numbers(v)
+    if(!/^#([a-f\d]{3}|[a-f\d]{6})$/i.test(v))fail('颜色渐变请使用十六进制色值')
+    return v.slice(1).match(v.length===4?/./g:/../g).map(c=>parseInt(c.length===1?c+c:c,16))
+   })
+   if(!vectors.every(v=>v.length===vectors[0].length&&v.every(Number.isFinite)))fail('线性动画需要同维数值')
+  }
+  if(!bases.has(el))bases.set(el,new Map())
+  bases.get(el).set(attr,get(el,attr))
+  const sum=get(a,'additive')==='sum',freeze=get(a,'fill')==='freeze'
+  tracks.push(t=>{
+   const ended=t>=seconds*loops
+   if(ended&&!freeze)return
+   const f=ended?1:t/seconds%1
+   let i=0,hi=times.length
+   while(i+1<hi){const m=(i+hi)>>1;if(times[m]<=f)i=m;else hi=m}
+   let value=values[i]
+   if(vectors&&i<times.length-1){
+    const k=(f-times[i])/(times[i+1]-times[i])
+    const v=vectors[i].map((x,j)=>x+k*(vectors[i+1][j]-x))
+    value=color?'rgb('+v.map(Math.round).join(',')+')':v.join(' ')
+   }
+   if(transform)value=(sum?(get(el,attr)||'')+' ':'')+type+'('+value+')'
+   el.setAttribute(attr,value)
+  })
+  a.remove()
+ }
+ if(!duration)fail('没有找到动态 SVG。请在工坊点「导出动态 SVG」，或直接选当前动作')
+ const scene=svg.querySelector('#scene'),puppet=scene?.querySelector('#puppet')
+ const solo=!!(svg.id==='stage'&&puppet&&puppet.parentNode===scene&&puppet.style.display!=='none')
+ function snapshot(t,o){
+  for(const [el,attrs] of bases)for(const [name,v] of attrs)v==null?el.removeAttribute(name):el.setAttribute(name,v)
+  for(const draw of tracks)draw(t)
+  const sticker=o.mode==='sticker'
+  const [x,y,w,h]=box
+  const span=Math.min(w,h)/o.zoom
+  const view=o.mode==='full'?box:[x+(w-span)*o.pan,y+(h-span)/2,span,span]
+  svg.setAttribute('viewBox',view.join(' '))
+  svg.setAttribute('width',o.width);svg.setAttribute('height',o.height)
+  if(sticker){
+   // Isolate the puppet without changing the original stage or its style.
+   const copy=document.createElementNS(xmlNS,'svg')
+   for(const key of ['width','height','viewBox'])copy.setAttribute(key,get(svg,key))
+   for(const node of scene.children)if(node.tagName==='defs'||node===puppet)copy.append(node.cloneNode(true))
+   copy.querySelector('#puppet').removeAttribute('filter')
+   return xmlText(copy)
+  }
+  return xmlText(svg)
+ }
+ return {duration,box,solo,snapshot}
+}
+
+async function gifFrame(clip,o,time,canvas){
+ const xml=clip.snapshot(time,o)
+ const src=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}))
+ try{
+  const img=new Image()
+  img.src=src
+  await img.decode()
+  canvas.width=o.width;canvas.height=o.height
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  const {width:w,height:h}=canvas
+  // Captioned stickers reserve a small strip beneath the feet.
+  const inset=o.text&&o.mode==='sticker' ? .13*h : 0
+  ctx.drawImage(img,inset/2,0,w-inset,h-inset)
+  if(o.text){
+   const size=Math.round(Math.min(w*.1,h*.15))
+   ctx.font='bold '+size+'px "Noto Sans CJK SC","Microsoft YaHei",sans-serif'
+   ctx.lineJoin='round';ctx.lineWidth=size*.14
+   ctx.strokeStyle='#41190d';ctx.fillStyle='#ffeca8'
+   ctx.textAlign='center';ctx.textBaseline='middle'
+   ctx.strokeText(o.text,w/2,h-size*.85,w*.92)
+   ctx.fillText(o.text,w/2,h-size*.85,w*.92)
+  }
+  return ctx.getImageData(0,0,w,h).data
+ }finally{URL.revokeObjectURL(src)}
+}
+async function gifEncode(clip,o,progress){
+ const canvas=document.createElement('canvas')
+ const total=Math.max(2,Math.round(o.duration*o.rate)),samples=new Map()
+ const raster=i=>gifFrame(clip,o,o.start+i*o.duration/total,canvas)
+ // Bound memory independently of clip length. Only keep six sample images.
+ for(let j=0;j<Math.min(6,total);j++){
+  progress(0)
+  const i=Math.floor(j*total/Math.min(6,total))
+  samples.set(i,await raster(i))
+ }
+ const palette=gifPalette(samples.values())
+ const writer=gifWriter(o.width,o.height,palette)
+ const clock=i=>Math.round(100*i*o.duration/total)
+ for(let i=0;i<total;i++){
+  progress(i/total)
+  writer.add(samples.get(i)||await raster(i),clock(i+1)-clock(i))
+  if(i%3===0)await new Promise(resolve=>setTimeout(resolve,0))
+ }
+ progress(1)
+ return writer.finish()
+}
+function openGif(source,title,resume,at=0){
+ const dialog=$('gifDialog'),options=$('gifOptions'),canvas=$('gifCanvas'),result=$('gifResult')
+ const make=$('gifMake'),save=$('gifSave'),message=$('gifStatus'),progress=$('gifProgress')
+ const mode=$('gifMode'),seek=$('gifScrub'),start=$('gifStart'),length=$('gifLength')
+ const file=$('gifFile'),reset=$('gifReset')
+ let clip,name,url,busy=false,revision=0,clock=0
+ const clean=()=>{
+  if(url)URL.revokeObjectURL(url)
+  url=null;result.removeAttribute('src');result.hidden=true;canvas.hidden=false;save.disabled=true
+ }
+ const status=(text,error=false)=>{
+  message.textContent=text
+  message.style.color=error?'#ff9a8b':''
+ }
+ const lock=b=>{
+  busy=options.disabled=file.disabled=reset.disabled=seek.disabled=b
+  file.parentElement.style.opacity=b ? .45 : 1
+  progress.hidden=!b;progress.value=0
+  make.textContent=b?'取消生成':'生成 GIF'
+ }
+ function settings(){
+  const size=+$('gifSize').value,full=mode.value==='full',ratio=clip.box[2]/clip.box[3]
+  const width=full&&ratio<1?Math.max(1,Math.round(size*ratio)):size
+  const height=full&&ratio>1?Math.max(1,Math.round(size/ratio)):size
+  const from=start.valueAsNumber,len=length.valueAsNumber
+  if(!(from>=0&&from<clip.duration&&len>=.1&&len<=8&&from+len<=clip.duration+.005))
+   throw Error('请在片长内选择 0.1 至 8 秒。调整起点后可缩短时长。')
+  return {width,height,start:from,duration:len,rate:+$('gifRate').value,mode:mode.value,
+   pan:+$('gifPan').value/100,zoom:+$('gifZoom').value/100,text:$('gifText').value.trim()}
+ }
+ async function preview(){
+  if(busy||!clip)return
+  clean()
+  const id=++revision
+  $('gifCrop').hidden=mode.value==='full'
+  make.disabled=true
+  try{
+   const o=settings()
+   seek.min=o.start;seek.max=o.start+o.duration-.001
+   const t=Math.max(o.start,Math.min(o.start+o.duration-.001,+seek.value))
+   $('gifStamp').textContent=t.toFixed(2)+' s'
+   status(o.width+' × '+o.height+' px　·　'+Math.max(2,Math.round(o.duration*o.rate))+' 帧　·　循环')
+   const frame=document.createElement('canvas')
+   await gifFrame(clip,o,t,frame)
+   if(id!==revision)return
+   canvas.width=frame.width;canvas.height=frame.height
+   canvas.getContext('2d').drawImage(frame,0,0)
+   make.disabled=false
+  }catch(err){if(id===revision)status(err.message,true)}
+ }
+ function load(src,label,time=0){
+  try{
+   const parsed=gifSource(src)
+   if(parsed.duration<.1)throw Error('动画时长需至少 0.1 秒')
+   clip=parsed;name=label
+   $('gifName').textContent=name+'　·　'+clip.duration.toFixed(2)+' 秒'
+   mode.options[0].disabled=!clip.solo
+   mode.value=clip.solo?'sticker':'full'
+   $('gifZoom').value=100;$('gifPan').value=50
+   start.max=(clip.duration-.1).toFixed(2)
+   start.value=clip.duration<=8?'0':Math.min(time,Math.max(0,clip.duration-3)).toFixed(2)
+   length.value=(Math.floor(Math.min(8,clip.duration-(+start.value))*100+.0001)/100).toFixed(2)
+   seek.min=0;seek.max=clip.duration;seek.value=start.value
+   preview()
+  }catch(err){status(err.message,true)}
+ }
+ lock(false);make.disabled=true;options.disabled=true
+ $('gifName').textContent='请选择动态 SVG'
+ $('gifText').value='';canvas.width=canvas.height=320
+ canvas.getContext('2d').clearRect(0,0,320,320)
+ dialog.showModal()
+ const original=()=>{clock++;load(source,title,at);options.disabled=!clip}
+ original()
+ reset.onclick=original
+ file.onchange=async()=>{
+  const f=file.files[0];file.value=''
+  if(!f)return
+  if(f.size>12*1024*1024){status('请选择 12 MB 以内的 SVG',true);return}
+  const n=++clock
+  try{
+   const src=await f.text()
+   if(n!==clock||busy||!dialog.open)return
+   load(src,f.name.replace(/\.svg$/i,''));options.disabled=!clip
+  }catch(err){status(err.message,true)}
+ }
+ seek.oninput=preview
+ options.oninput=e=>{
+  if(!clip)return
+  if(e.target===start){
+   if(+start.value+(+length.value)>clip.duration&&clip.duration-(+start.value)>=.1)
+    length.value=Math.min(8,clip.duration-(+start.value)).toFixed(2)
+   seek.min=0;seek.max=clip.duration;seek.value=start.value
+  }
+  preview()
+ }
+ save.onclick=()=>{
+  if(!url)return
+  const a=document.createElement('a');a.download=name+'.gif';a.href=url;a.click()
+ }
+ make.onclick=async()=>{
+  if(busy){revision++;lock(false);status('已取消，取景设置已保留。');return}
+  const id=++revision
+  clean();lock(true)
+  try{
+   const o=settings()
+   const blob=await gifEncode(clip,o,value=>{
+    if(!dialog.open||id!==revision)throw Error('已取消')
+    progress.value=value
+    status(value?'正在生成　'+Math.round(value*100)+'%':'正在选取颜色…')
+   })
+   if(id!==revision)return
+   url=URL.createObjectURL(blob)
+   result.src=url;result.hidden=false;canvas.hidden=true
+   save.disabled=false
+   status(o.width+' × '+o.height+' px　·　'+o.duration+' 秒　·　'+(blob.size<1048576?Math.ceil(blob.size/1024)+' KB':(blob.size/1048576).toFixed(2)+' MB'))
+  }catch(err){if(id===revision)status('生成失败 · '+err.message,true)}
+  finally{if(id===revision)lock(false)}
+ }
+ $('gifClose').onclick=()=>dialog.close()
+ dialog.onclose=()=>{
+  revision++;clock++;clean();lock(false);clip=null;source=null;resume()
+ }
+}
+$('gifOpen').onclick=()=>{
+ const wasPlaying=run
+ pause(true)
+ try{openGif(encode(),title(),()=>pause(!wasPlaying),t/+$('speed').value)}
+ catch(err){pause(!wasPlaying);$('message').textContent='GIF · '+err.message}
+}
 
 function draw(){
  const m=pose(t)

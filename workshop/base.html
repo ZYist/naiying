@@ -154,10 +154,45 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
  #holdStage .holdFiles{display:grid;grid-template-columns:1fr 1fr;text-align:center}
  #holdStage .holdFiles button{margin:0}
 }
+#gifOpen{color:#ffda94;border-color:#c98747;background:#65251b;font-weight:600}
+#gifDialog{width:min(844px,96vw);padding:0 22px 18px;color:#ffe8c5;background:#261715;border:1px solid #9d6b3e;border-radius:14px}
+#gifDialog::backdrop{background:#0e0807df}
+#gifDialog .bar{padding:16px 0}
+#gifForm{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#gifDialog figure,#gifDialog fieldset{border:0;margin:0;padding:0;min-width:0}
+#gifDialog fieldset{display:grid;gap:12px;align-content:start}
+#gifDialog label:not(.file){display:grid;gap:5px;font-size:13px;color:#f3c58d;min-width:0}
+#gifDialog .duo{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+#gifDialog :is(input:not([type=file]),select){font:inherit;min-width:0;width:100%;margin:0}
+#gifDialog :is(input:not([type=range],[type=file]),select){border:1px solid #694933;background:#39241f;color:#ffedcc;border-radius:6px;padding:8px 10px}
+#gifDialog :disabled{cursor:default;opacity:.55}
+#gifPaper{display:grid;place-items:center;aspect-ratio:1;border-radius:9px;overflow:hidden;background:repeating-conic-gradient(#ebd9b8 0 25%,#f6e8cb 0 50%) 50% / 22px 22px}
+#gifPaper>*{display:block;width:100%;height:auto}
+#gifSeek{display:flex;align-items:center;gap:10px;margin-top:10px;font-variant-numeric:tabular-nums}
+#gifStamp{white-space:nowrap}
+#gifDialog progress{accent-color:var(--gold);width:100%;height:8px}
+#gifStatus{display:block;min-height:1.7em;color:#ffcf85;overflow-wrap:anywhere}
+#gifName{display:block;margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd894}
+#gifBottom{border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+#gifBottom button{min-width:100px}
+#gifHelp{flex:1;min-width:160px}
+@media(max-width:1100px){header button{font-size:13px;padding:7px 9px}}
+@media(max-width:680px){
+ #gifDialog{padding:0 12px 12px}
+ #gifForm{grid-template-columns:1fr;gap:10px}
+ #gifDialog .bar{padding:10px 0;gap:6px}
+ #gifDialog h2{font-size:16px;letter-spacing:0}
+ #gifDialog .bar :is(button,.file){padding:6px 7px;font-size:12px}
+ #gifDialog fieldset{gap:8px}
+ #gifPaper{width:min(54vw,27vh);margin:auto}
+ #gifName{text-align:center;margin-bottom:6px}
+ #gifHelp{flex-basis:100%;font-size:11px;letter-spacing:0}
+ #gifBottom button{flex:1}
+}
 </style></head>
 <body>
 <header><b>影</b><h1>奶影工坊</h1><small>v/*STUDIO_VERSION*/　/　SVG 皮影戏</small>
-<button class="push" id="deskButton" aria-pressed="false">布景</button><button id="openProps">持具小戏</button><button id="openSword">奶影学剑</button><button id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button></header>
+<button class="push" id="deskButton" aria-pressed="false">布景</button><button id="openProps">持具小戏</button><button id="openSword">奶影学剑</button><button id="openShow">▶ 双人展演</button><button id="project" title="将导入的角色和背景一起保存为新的 HTML">保存工坊</button><button id="exp" class="gold">导出动态 SVG ↓</button><button id="gifOpen">SVG 转 GIF</button></header>
 <main><section class="panel">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" id="stage" aria-label="皮影预览"><g id="scene"></g><g id="guides" fill="#fff" stroke="#0878b9" stroke-width="3"></g></svg>
 <footer>
@@ -232,7 +267,7 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
  <div class="row holdFiles">
   <label class="file">导入道具 SVG<input type="file" id="holdIn" accept=".svg,image/svg+xml"></label>
   <button id="holdRaw">下载道具原件</button><button id="holdProof">保存检查 SVG</button>
-  <button id="holdOut" class="push gold">保存演出 SVG</button>
+  <button id="holdGif">制作 GIF</button><button id="holdOut" class="push gold">保存演出 SVG</button>
  </div>
  <output id="holdMessage" role="status"></output>
 </dialog>
@@ -253,7 +288,7 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
   <select id="duelRate" aria-label="学剑播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
   <button id="duelRods" aria-pressed="false" aria-controls="rodTools">操签检查</button>
   <button id="duelPins" aria-pressed="false">骨眼与握位</button>
-  <button class="push" id="duelSave">保存动态 SVG</button>
+  <button class="push" id="duelGif">制作 GIF</button><button id="duelSave">保存动态 SVG</button>
  </div>
  <div id="rodTools" hidden>
   <select id="rodFilter" aria-label="突出显示操签">
@@ -274,7 +309,41 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
  <div class="row"><button id="showToggle">暂停</button>
  <input type="range" min="0" max="0" value="0" aria-label="展演进度" id="seekShow">
  <output id="showClock"></output>
- <button id="saveShow">保存展演 SVG</button></div>
+ <button id="showGif">制作 GIF</button><button id="saveShow">保存展演 SVG</button></div>
+</dialog>
+<dialog id="gifDialog" aria-labelledby="gifTitle">
+ <div class="bar"><h2 id="gifTitle">SVG 转 GIF</h2>
+  <button class="push" id="gifReset">当前演出</button>
+  <label class="file">导入动态 SVG<input id="gifFile" type="file" accept=".svg,image/svg+xml"></label>
+  <button id="gifClose">关闭</button>
+ </div>
+ <div id="gifForm">
+  <figure>
+   <output id="gifName"></output>
+   <div id="gifPaper"><canvas id="gifCanvas" width="320" height="320" aria-label="GIF 取景预览"></canvas><img id="gifResult" alt="生成的循环 GIF" hidden></div>
+   <div id="gifSeek"><input type="range" id="gifScrub" aria-label="预览片段" min="0" max="1" step="0.01" value="0"><output id="gifStamp"></output></div>
+   <progress hidden id="gifProgress" value="0" max="1" aria-label="生成进度"></progress>
+  </figure>
+  <fieldset id="gifOptions">
+   <label>取景<select id="gifMode"><option value="sticker">透明角色 · 不含操签</option><option value="square">方形裁切 · 保留幕景</option><option value="full">完整画面 · 原比例</option></select></label>
+   <div class="duo" id="gifCrop">
+    <label>水平位置<input id="gifPan" type="range" min="0" max="100" value="50"></label>
+    <label>放大倍率<input id="gifZoom" type="range" min="100" max="200" value="100"></label>
+   </div>
+   <div class="duo">
+    <label>起点（秒）<input id="gifStart" type="number" step="0.01" min="0" value="0"></label>
+    <label>时长（最多 8 秒）<input id="gifLength" type="number" step="0.01" min="0.1" max="8" value="3"></label>
+   </div>
+   <div class="duo">
+    <label>长边<select id="gifSize"><option>240</option><option selected>320</option><option>480</option></select></label>
+    <label>每秒帧数<select id="gifRate"><option>10</option><option selected>15</option><option>20</option></select></label>
+   </div>
+   <label>配字（可选）<input id="gifText" type="text" maxlength="16" placeholder="输入表情包文字"></label>
+   <output id="gifStatus" role="status"></output>
+  </fieldset>
+ </div>
+ <div class="row" id="gifBottom"><small id="gifHelp">拖动时间轴预览。支持工坊导出的动态 SVG，全部在本机处理。</small>
+  <button id="gifMake" class="gold">生成 GIF</button><button id="gifSave" disabled>下载 GIF ↓</button></div>
 </dialog>
 <details class="license"><summary>© 2026 ZYist　·　MIT License</summary>
 <p>工坊软件及随附文档采用 MIT 许可证。第三方角色及素材的权利归各自权利人所有。</p>

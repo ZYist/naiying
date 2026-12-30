@@ -243,11 +243,18 @@ function holdPlayer(){
  $('holdZoom').onclick=()=>{zoom=!zoom;inspect()}
  scope.onchange=cut.onchange=inspect
  $('holdRaw').onclick=()=>download(p.id+'.svg',p.source)
- for(const [id,proof] of [['holdProof',true],['holdOut',false]])$(id).onclick=()=>{
+ function film(proof){
   const clone=svg.cloneNode(true)
   clone.setAttribute('viewBox','0 0 1140 660')
   for(const layer of ['heels','fingers','object'])clone.querySelector('#play-'+layer).removeAttribute('display')
-  download(p.name+(proof?'-操签':'-演出')+'.svg',propExport(clone,proof))
+  return propExport(clone,proof)
+ }
+ for(const [id,proof] of [['holdProof',true],['holdOut',false]])$(id).onclick=()=>
+  download(p.name+(proof?'-操签':'-演出')+'.svg',film(proof))
+ $('holdGif').onclick=()=>{
+  const resume=playing
+  go(f)
+  openGif(film(false),p.name,()=>go(f,resume))
  }
  $('holdIn').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''

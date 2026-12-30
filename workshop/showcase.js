@@ -239,6 +239,11 @@ function showControls(){
   else movie.pauseAnimations()
  }
  $('seekShow').oninput=e=>{movie.pauseAnimations();movie.setCurrentTime(e.target.value/fps)}
+ $('showGif').onclick=()=>{
+  const resume=!movie.animationsPaused()
+  movie.pauseAnimations()
+  openGif(xmlText(movie),'笑满影窗',()=>{if(resume)movie.unpauseAnimations()},movie.getCurrentTime()%seconds)
+ }
  $('saveShow').onclick=()=>download('笑满影窗.svg',new XMLSerializer().serializeToString(movie))
 }
 showControls()

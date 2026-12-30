@@ -562,11 +562,18 @@ function swordControls(){
  bar.oninput=()=>go(+bar.value)
  $('duelClose').onclick=()=>modal.close()
  modal.onclose=()=>{cancelAnimationFrame(raf);movie.remove();pause(!wasRunning)}
- $('duelSave').onclick=()=>{
+ function film(){
   const copy=movie.cloneNode(true)
   copy.querySelector('#duel-guide').remove()
   copy.querySelector('#duel-inspection').remove()
-  download('奶影学剑'+(studyMode(mode)?'-'+studyTitle[mode]:'')+'.svg',xmlText(copy))
+  return xmlText(copy)
+ }
+ const filmName=()=>'奶影学剑'+(studyMode(mode)?'-'+studyTitle[mode]:'')
+ $('duelSave').onclick=()=>download(filmName()+'.svg',film())
+ $('duelGif').onclick=()=>{
+  const resume=running
+  go(frame)
+  openGif(film(),filmName(),()=>go(frame,resume),(frame-first)/fps)
  }
 }
 swordControls()
