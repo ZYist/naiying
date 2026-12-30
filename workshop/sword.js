@@ -1,22 +1,48 @@
 // 奶影学剑. Stage units, degrees, integer frames at 30 fps.
 // An object has one driver at a time. No integration or per-frame scaling.
 const duelLength=468
-const duelCues=[[22,'合掌'],[55,'出鞘'],[120,'架棍'],[181,'挑剑'],[182,'换签'],[197,'飞转'],[222,'落定'],[349,'捧腹']]
-const duelPoint=([x,y,r],u,v=0)=>[x+u*Math.cos(r*rad)-v*Math.sin(r*rad),y+u*Math.sin(r*rad)+v*Math.cos(r*rad)]
+const duelCues=[[22,'合掌'],[55,'出鞘'],[120,'架棍'],[181,'挑剑'],[182,'松手'],[197,'飞转'],[222,'落定'],[349,'捧腹']]
+const duelPoint=rodPoint
 const duelTrack=(f,keys)=>keys[0].slice(1).map((_,i)=>beat(f,keys.map(k=>[k[0],k[i+1]])))
 const onRack=[313,354,149]
 const unsheathed=[...duelPoint(onRack,-155),149]
 const lockPose=[470,306,-25],liftPose=[468,288,-38]
-const weaponParts=Object.fromEntries(Object.entries(library.weapons).map(([id,source])=>{
- const svg=new DOMParser().parseFromString(source,'image/svg+xml').documentElement
- return [id,{svg,pin:nums(svg.dataset.wrist)}]
-}))
-const swordPin=weaponParts.jian.pin,staffPin=weaponParts.staff.pin
-const staffSpacing=nums(weaponParts.staff.svg.dataset.second)[0]
-const tipLength=nums(weaponParts.jian.svg.dataset.tip)[0]
+const weaponParts=Object.fromEntries(Object.entries(library.weapons).map(([id,src])=>[id,readHandProp(id,src)]))
+const {jian,staff:staffPart}=weaponParts
+rodAssert(jian.key&&jian.tip&&!staffPart.key&&staffPart.second,'剑需定向头与剑尖，棍需双握位')
+const swordPin=jian.pin,staffPin=staffPart.pin
+const staffSpacing=staffPart.second[0],tipLength=jian.tip[0]
+const pullAt=182,clearAt=285
+// Convert the director's grip marks into pin tracks BEFORE interpolation.
+// Every sample moves the shaft head. The arm or turning head closes the
+// rigid triangle. There is no separate animation channel for the plate.
+function rodStroke(f,prop,keys){
+ return duelTrack(f,keys.map(([t,x,y,r])=>[t,...rodPoint([x,y,r],...prop.socket),r]))
+}
+function handControl(prop,stroke,held,ground){
+ const [x,y,a]=stroke
+ const at=p=>rodPoint(stroke,p[0]-prop.socket[0],p[1]-prop.socket[1])
+ return {head:[x,y],wrist:held?at(prop.pin):null,turn:prop.key?at(prop.key):null,ground}
+}
+function checkEightRods(seq){
+ for(const [f,w] of seq.entries()){
+  const prev=seq[f-1]
+  if(!prev)continue
+  for(const key of ['jian','staff']){
+   const gap=rodGap(w.controls[key].head,prev.controls[key].head)
+   rodAssert(gap<=34,'F'+f+' · '+key+' 签头跳变')
+  }
+  if(prev.grip!==w.grip){
+   for(const at of [jian.socket,jian.key]){
+    rodAssert(rodGap(rodPoint(prev.sword,...at),rodPoint(w.sword,...at))<.001,'换掌时剑签错位')
+   }
+  }
+ }
+}
+
 function weaponPose(f){
- const grip=f>=22&&f<182,flight=f>=182&&f<222
- let sword=duelTrack(f,[
+ const grip=f>=22&&f<pullAt,flight=f>=pullAt&&f<222
+ let swordStroke=rodStroke(f,jian,[
   [0,...onRack],[32,...onRack],[54,...unsheathed],[57,...unsheathed],
   [64,424,331,92],[72,429,343,13],[83,432,309,-70],[88,433,318,-61],
   [102,433,318,-61],[110,450,300,-68],[112,450,300,-68],[118,460,304,-46],[120,...lockPose],
@@ -30,27 +56,34 @@ function weaponPose(f){
   return [x-190*Math.cos(a*rad),y-190*Math.sin(a*rad),a]
  }
  const guard=block(lockPose,-138),lift=block(liftPose,-131)
- let staff=duelTrack(f,[
+ let staffStroke=rodStroke(f,staffPart,[
   [0,753,372,-120],[29,753,372,-120],[53,742,380,-126],[68,752,371,-117],
   [90,765,374,-109],[111,765,374,-109],[118,757,370,-126],[120,...guard],[126,...guard],[128,757,370,-126],
   [137,767,373,-107],[147,761,380,-113],[158,761,380,-113],
-  [164,757,370,-126],[166,...guard],[172,...guard],[181,...lift],[189,763,350,-111],
+  [164,757,370,-126],[166,...guard],[172,...guard],[181,...lift],[182,...lift],[189,763,350,-111],
   [200,770,365,-111],[218,759,371,-113],[228,756,384,-124],[264,756,384,-124],[283,754,374,-119]
  ])
- if(f>=166&&f<=181)staff=block(sword,beat(f,[[172,-138],[181,-131]]))
  if(flight){
-  // Catch the loose hilt with a prop rod. Turn about the blade's balance
-  // point, preserving the release transform. End tip-first at the sill.
-  const c=duelPoint(liftPose,68),u=(f-181)/41
+  // No transfer of the sword rod. The open-hand frame shares the exact
+  // two pins of the preceding grip. Accelerate over four frames.
+  const c=duelPoint(liftPose,68),t=f-pullAt,u=t/(222-pullAt)*(t<4?t/4*(2-t/4):1)
   const a=-38-234*(u+.80*u*(1-u))
   const end=duelPoint([570,556,-272],68-tipLength)
   const center=[c[0]+(end[0]-c[0])*u+4*18*u*(1-u),c[1]+(end[1]-c[1])*u-4*127*u*(1-u),a]
-  sword=[...duelPoint(center,-68),a]
+  swordStroke=[...duelPoint(center,jian.socket[0]-68,jian.socket[1]),a]
  }else if(f>=222){
   const a=beat(f,[[222,-272],[225,-263],[230,-274],[235,-268],[241,-270]])
-  sword=[...duelPoint([570,556,a],-tipLength),a]
+  swordStroke=[...duelPoint([570,556,a],jian.socket[0]-tipLength,jian.socket[1]),a]
  }
- return {sword,staff,grip,flight,locked:f>=120&&f<=126||f>=166&&f<=181}
+ const blade=handControl(jian,swordStroke,grip,f>=222?[570,556]:null)
+ const sword=plateFromControls(jian,blade)
+ if(f>=166&&f<=182){
+  const q=block(sword,beat(f,[[172,-138],[181,-131]]))
+  staffStroke=[...rodPoint(q,...staffPart.socket),q[2]]
+ }
+ const cane=handControl(staffPart,staffStroke,true,null)
+ const staff=plateFromControls(staffPart,cane)
+ return {sword,staff,controls:{jian:blade,staff:cane},grip,flight,locked:f>=120&&f<=126||f>=166&&f<=181}
 }
 
 // Mounts reflect the two unchanged puppet drawings about their local centre.
@@ -76,7 +109,7 @@ function pinArm(m,k,near,point,held,openAngle=0){
 }
 function duelRig(k,f,w){
  const start=k?296:286
- if(f>=285){
+ if(f>=clearAt){
   act=clips.findIndex(c=>c[1]==='laugh')
   return rig(Math.max(0,Math.min(161,f-start))/fps)
  }
@@ -103,11 +136,11 @@ function duelRig(k,f,w){
   feet:{L:[-(k?11:17)*step,-10*Math.sin(Math.PI*step),-5*Math.sin(Math.PI*step)]},
   ribbon:7*step-16*jump+3*Math.sin(f/6)})
  if(k){
-  pinArm(m,1,true,duelPoint(w.staff,...staffPin),true)
+  pinArm(m,1,true,w.controls.staff.wrist,true)
   pinArm(m,1,false,duelPoint(w.staff,staffSpacing+staffPin[0],staffPin[1]),true)
  }else{
   const grab=duelPoint(onRack,...swordPin),release=duelPoint(liftPose,...swordPin)
-  const hand=w.grip?duelPoint(w.sword,...swordPin):duelTrack(f,[
+  const hand=w.grip?w.controls.jian.wrist:duelTrack(f,[
    [0,382,369],[6,382,369],[21,...grab],[181,...release],[183,452,278],
    [192,391,273],[204,373,309],[223,438,358],[231,424,369],[250,424,369],[264,408,347],[284,388,367]
   ])
@@ -153,10 +186,108 @@ function swordRack(kit,base){
  for(const u of [34,62,163,183])element(sleeve,'rect',{x:u,y:-14,rx:2,width:10,height:28,fill:'#dfa143'})
  element(sleeve,'path',{d:'M48 0L53 -5L58 0L53 5ZM82 0Q99 -13 109 0T136 0T155 0M91 0Q99 -7 100 0T85 5M117 0L122 -5L127 0L122 5ZM138 2Q148 -7 150 0T137 5',fill:'none',stroke:'#ffbe54','stroke-width':2})
 }
+// The show and its inspection overlay are baked from the same world pins.
+// Rod identifiers stay on the original members, never on a temporary grip.
+const rodInks={main:'#ffbe39',hand:'#23dfcc',weapon:'#ff543b'}
+function mountDuelRods(kit,rods,poses,seq){
+ const {group,element,movePart,animate}=kit
+ const channels=[]
+ function register(g,role,label,part,point,path){
+  rodAssert(g,'缺少实体签杆')
+  const name=g.id
+  rodAssert(!channels.some(c=>c.name===name||c.part===part),'重复装签')
+  for(const [key,value] of Object.entries({rod:role,anchor:'duel-'+part,local:point.join(' ')})){
+   g.setAttribute('data-'+key,value)
+  }
+  path.forEach(v=>checkRodReach(v,860))
+  channels.push({name,role,label,part,path})
+ }
+ for(const [k,id] of ['naiying','naihua'].entries()){
+  bodyRodPins.forEach((pin,i)=>{
+   const key='stick'+i
+   const path=poses[k].map(m=>{
+    const v=m[key]
+    rodAssert(rodGap(v,m[pin])<.001,'手签或主签离眼')
+    return [...duelWorld(k,v),v[2]*(k?1:-1)]
+   })
+   register(rods.querySelector('#rods'+k+'-'+key),i?'hand':'main',['主','远','近'][i],id+'-'+pin,[0,0],path)
+  })
+ }
+ for(const prop of [jian,staffPart]){
+  const id=prop.id
+  const head=seq.map(w=>w.controls[id].head)
+  const path=head.map((p,f)=>{
+   const history=Array.from({length:10},(_,i)=>head[Math.max(0,f-1-i)])
+   const r=rodAngle(p,prop.target,history,.48)
+   if(f<clearAt)rodAssert(rodGap(rodPoint(id==='jian'?seq[f].sword:seq[f].staff,...prop.socket),p)<.001,'兵器签头离眼')
+   return [...p,r]
+  })
+  const g=group(rods,{id:id+'-rod',stroke:'#34150e','stroke-linecap':'round'})
+  element(g,'path',{d:'M0 0V860','stroke-width':4.6})
+  element(g,'path',{d:'M-.6 0V860',stroke:'#ac6537','stroke-width':1.1})
+  element(g,'path',{d:'M0 0V19','stroke-width':7})
+  element(g,'path',{d:'M-2 8H2M-2 13H2',stroke:'#f9ba55','stroke-width':2})
+  movePart(g,path.map(([x,y,r],f)=>[x,y,r,1,1,0,+(f<clearAt)]))
+  register(g,'weapon',id==='jian'?'剑':'棍',id,prop.socket,path)
+  // Two pins on ONE turning head. Its short crosspiece pivots relative
+  // to the shaft. Its secondary pin stays on the collar throughout.
+  if(prop.key){
+   const fork=group(g,{id:'turn-head'})
+   const length=rodGap(prop.key,prop.socket)
+   element(fork,'path',{d:'M0 0H'+length,'stroke-width':4})
+   element(fork,'circle',{cx:length,r:2.1,fill:'#dda052',stroke:'none'})
+   const turns=seq.map((w,f)=>{
+    const {head,turn}=w.controls[id]
+    return +(Math.atan2(turn[1]-head[1],turn[0]-head[0])/rad-path[f][2]).toFixed(4)
+   })
+   movePart(fork,turns.map(r=>[0,0,r,1,1,0]))
+  }
+ }
+ rodAssert(channels.length===8,'武场需要八根签')
+ return channels
+}
+function drawRodInspection(kit,channels){
+ const {root,group,element,movePart,animate}=kit
+ const layer=group(root,{id:'inspection',display:'none','pointer-events':'none'})
+ for(const {name,role,path,label,part} of channels){
+  const color=rodInks[role]
+  const track=group(layer,{'data-inspect':role,'data-piece':part})
+  const ray=group(track,{id:'trace-'+name,'stroke-linecap':'round'})
+  // Clip each coloured shaft exactly at the stage lip.
+  const stripe=group(track,{'clip-path':'url(#sill)'})
+  stripe.append(ray)
+  if(role==='weapon')animate(track,'opacity',path.map((_,f)=>+(f<clearAt)))
+  movePart(ray,path.map(v=>[...v,1,1,0]))
+  for(const [stroke,width] of [['#291712',role==='weapon'?8.5:6.5],[color,role==='weapon'?5:3.3]]){
+   element(ray,'path',{d:'M0 0V860',stroke,'stroke-width':width})
+  }
+  const cap=group(track)
+  movePart(cap,path.map(([x,y])=>[x,y,0,1,1,0]))
+  element(cap,'circle',{r:role==='weapon'?10:7.8,stroke:'#261511','stroke-width':2.1,fill:color})
+  element(cap,'circle',{r:3.3,fill:'#30160d',stroke:'#fff1c0','stroke-width':1.5})
+  const badge=group(track)
+  movePart(badge,path.map(([x,y,r])=>[x-(565-y)*Math.tan(r*rad),565,0,1,1,0]))
+  element(badge,'circle',{r:14,fill:'#281615',stroke:color,'stroke-width':2.5})
+  element(badge,'text',{'font-family':'Noto Sans CJK SC, sans-serif','font-weight':'bold','font-size':16,'text-anchor':'middle',y:6,fill:color},label)
+ }
+ const clip=element(root.querySelector('defs'),'clipPath',{id:'sill'})
+ element(clip,'rect',{width:1140,height:576})
+}
+function showRodInspection(svg,enabled,filter='all'){
+ const layer=svg.querySelector('#duel-inspection')
+ layer.setAttribute('display',enabled?'inline':'none')
+ for(const g of layer.children){
+  const match=filter==='all'||filter===g.dataset.inspect||filter===g.dataset.piece
+  g.setAttribute('display',match?'inline':'none')
+ }
+}
+
+
 function composeSword(){
  const kit=filmKit(duelLength/fps)
  const {root,W,sx,element,group,animate,prefixIds,movePart}=kit
  const seq=Array.from({length:duelLength},(_,f)=>weaponPose(f))
+ checkEightRods(seq)
  const visible=(el,fn)=>animate(el,'opacity',seq.map((w,f)=>+fn(w,f)))
  const fixed=(el,fn)=>movePart(el,seq.map((w,f)=>[...fn(w,f),1,1,0]))
  root.setAttribute('viewBox','0 0 '+W+' 660')
@@ -173,12 +304,14 @@ function composeSword(){
  }
  root.append($('scene').firstElementChild.cloneNode(true),stage)
  group(root,{transform:'scale('+sx+' 1)'}).append($('glow').cloneNode())
- const rods=group(root),cast=group(root)
+ const rods=group(root,{id:'shafts'}),cast=group(root)
  const poses=[]
  for(const [k,id] of ['naiying','naihua'].entries()){
   skin=actors.findIndex(a=>a.id===id);build()
   const data=seq.map((w,f)=>duelRig(k,f,w))
-  data.forEach((m,i)=>addRods(m,Array.from({length:10},(_,n)=>data[Math.max(0,i-1-n)])))
+  // Separate lanes at the sill, reflected into the puppet's own space.
+  const targets=(k?[963,617,735]:[177,295,411]).map(x=>duelLocal(k,[x,580]))
+  data.forEach((m,i)=>addRods(m,Array.from({length:10},(_,n)=>data[Math.max(0,i-1-n)]),targets))
   poses.push(data)
   const mount={transform:'translate('+duelX[k]+' 0) scale('+(k?1:-1)+' 1) translate(-450 0)'}
   const a=group(cast,{...mount,'data-actor':actor().key}),c=group(rods,mount)
@@ -191,18 +324,14 @@ function composeSword(){
   }
   prefixIds(c,'rods'+k+'-');prefixIds(a,id+'-')
  }
- // A separate rod takes the hilt on the first open-hand frame. Its lower
- // end trails the pin, then becomes still when the tip is planted.
- const pole=group(rods,{id:'prop-rod',stroke:'#2d1414'})
- element(pole,'path',{d:'M0 0V850','stroke-width':3.5})
- element(pole,'path',{d:'M0 0V22','stroke-width':6})
- fixed(pole,({sword:[x,y]},f)=>[x,y,Math.atan2(seq[Math.max(0,f-3)].sword[0]-520,790-y)/rad])
- visible(pole,w=>w.flight)
+ const rig=mountDuelRods(kit,rods,poses,seq)
+ // Faint shaft shadows through translucent leather, like the single rig.
+ element(root,'use',{href:'#shafts',opacity:'.16','pointer-events':'none'})
  const tools=group(root,{id:'equipment'})
- visible(tools,(_,f)=>f<285)
+ visible(tools,(_,f)=>f<clearAt)
  const palms=group(tools),metal=group(tools),fingers=group(tools)
  function mountWeapon(id){
-  const el=group(metal,{id})
+  const el=group(metal,{id,'data-prop':id,'data-joint':weaponParts[id].svg.dataset.joint})
   const svg=weaponParts[id].svg.cloneNode(true)
   el.append(...Array.from(svg.children))
   fixed(el,w=>id==='jian'?w.sword:w.staff)
@@ -213,11 +342,6 @@ function composeSword(){
   gripPlates(kit,palms,fingers,key,true,u,staffPin,seq.map(w=>[...w.staff,true]))
  }
  swordRack(kit,tools)
- const eye=group(tools,{id:'prop-eye'})
- element(eye,'circle',{r:4,fill:'#f3b340',stroke:'#421607','stroke-width':1.6})
- element(eye,'circle',{r:1.6,fill:'#421607'})
- fixed(eye,w=>w.sword)
- visible(eye,(_,f)=>f>=182)
  const flash=group(tools,{id:'spark'})
  fixed(flash,w=>[...duelPoint(w.sword,154),0])
  visible(flash,(_,f)=>[120,121,122,166,167,168,179,180].includes(f))
@@ -242,6 +366,7 @@ function composeSword(){
  })
  const texture=$('scene').lastElementChild.cloneNode(true)
  texture.setAttribute('width',W);root.append(texture)
+ drawRodInspection(kit,rig)
  const dim=element(root,'rect',{x:0,y:0,width:W,height:660,fill:'#27120c'})
  animate(dim,'opacity',seq.map((w,f)=>+beat(f,[[0,0],[277,0],[284,1],[286,1],[294,0],[456,0],[467,.98]]).toFixed(3)))
  // The inspection layer is normally hidden. It never affects the rig.
@@ -262,7 +387,7 @@ function composeSword(){
  for(const u of [0,staffSpacing])pin(seq.map(w=>duelPoint(w.staff,u)),5,'#ffba29')
  pin(seq.map(w=>w.sword.slice(0,2)),5,'#ffba29')
  visible(pin(seq.map(w=>duelPoint(w.sword,154)),8,'#e73325'),w=>w.locked)
- visible(guide,(_,f)=>f<284)
+ visible(guide,(_,f)=>f<clearAt)
  // Keep the side wings inside the opening if a host letterboxes the SVG.
  const crop=element(root.querySelector('defs'),'clipPath',{id:'viewport'})
  element(crop,'rect',{width:W,height:660})
@@ -277,19 +402,20 @@ function composeSword(){
 function swordControls(){
  const modal=$('duel'),bar=$('duelTime'),pins=$('duelPins')
  const notes=[
-  [0,'剑鞘固定在剑架上。奶影先移腕，再合掌。'],
-  [22,'拇指压住缠柄，掌底托在剑后。奶花两手分握棍身，各走一根手签。'],
+  [0,'剑签预装在剑柄尾环，棍签装在后手之外的铜箍。剑鞘与架子固定。'],
+  [22,'拇指压住缠柄，掌底托在剑后。棍签配合两根手签，保持两手间距。'],
   [55,'剑尖刚过鞘口。先抽直，再转腕，剑身不缩短。'],
   [83,'奶影沉身蓄势。奶花的两只手随棍转动，握距保持不变。'],
   [120,'剑在前、棍在后。两件兵器在交点停七帧，再分开。'],
   [127,'撤剑再起，奶花转棍迎击。'],
   [166,'第二次交锋。奶花双腕一同上挑，两件兵器的接触点一起上移。'],
-  [182,'奶影换回摊掌，独立道具签接住剑柄。手签仍跟着手腕。'],
-  [222,'剑尖固定在台口，剑柄绕尖轻摆。两人先看剑，再对视。'],
+  [182,'只松手，不换签。手签随腕退开，原剑签留在尾环，定向销带剑翻转。'],
+  [222,'剑尖落在台口，剑签仍扣住尾环，带动剑柄绕尖轻摆。'],
   [278,'暗场撤下剑、棍与剑架。'],
   [286,'奶影先笑，奶花晚十帧跟上。原版捧腹大笑由腹片带动双掌。']
  ]
- let movie,frame,raf,running,last,clock,wasRunning,inspect=false
+ let movie,frame,raf,running,last,clock,wasRunning,inspect=false,showRods=false
+ const scopes=$('rodFilter'),rodsButton=$('duelRods')
  bar.max=duelLength-1
  function paint(f){
   frame=f
@@ -299,7 +425,14 @@ function swordControls(){
   $('duelPlay').textContent=running?'暂停':'播放'
   const which=duelCues.findLastIndex(([start])=>f>=start)
   Array.from($('duelKeys').children).forEach((b,i)=>b.classList.toggle('active',which===i))
-  $('duelNote').textContent=(inspect&&f<284?'青点为骨眼，金点为握位，红点为交点。　':'')+notes.findLast(([start])=>f>=start)[1]
+  if(showRods){
+   const armed=f<clearAt
+   const total=armed?8:6
+   const n={all:total,main:2,hand:4,weapon:armed?2:0,jian:+armed,staff:+armed}[scopes.value]
+   $('rodCount').textContent='高亮 '+n+' / 在场 '+total
+   $('rodStatus').textContent=!armed?'暗场已撤兵器':f<22?'剑签已就位':f<pullAt?'手签与剑签合控':f<222?'松手 · 原剑签独控':'剑尖落定 · 剑签留位'
+  }
+  $('duelNote').textContent=(inspect&&f<clearAt?'青点为骨眼，金点为握位，红点为交点。　':'')+notes.findLast(([start])=>f>=start)[1]
  }
  function go(f,play=false){
   running=play;last=performance.now()
@@ -318,6 +451,10 @@ function swordControls(){
   movie.querySelector('#duel-guide').setAttribute('display',inspect?'inline':'none')
   pins.setAttribute('aria-pressed',inspect)
   pins.classList.toggle('active',inspect)
+  rodsButton.classList.toggle('active',showRods)
+  rodsButton.setAttribute('aria-pressed',showRods)
+  $('rodTools').hidden=!showRods
+  showRodInspection(movie,showRods,scopes.value)
  }
  for(const [f,name] of duelCues){
   const b=document.createElement('button')
@@ -338,6 +475,8 @@ function swordControls(){
    $('message').textContent='学剑试演加载失败 · '+e.message
   }
  }
+ rodsButton.onclick=()=>{showRods=!showRods;mark();paint(frame)}
+ scopes.onchange=()=>{mark();paint(frame)}
  pins.onclick=()=>{inspect=!inspect;mark();paint(frame)}
  $('duelPlay').onclick=()=>go(frame,!running)
  $('duelBack').onclick=()=>go(frame-1)
@@ -348,6 +487,7 @@ function swordControls(){
  $('duelSave').onclick=()=>{
   const copy=movie.cloneNode(true)
   copy.querySelector('#duel-guide').remove()
+  copy.querySelector('#duel-inspection').remove()
   download('奶影学剑.svg',xmlText(copy))
  }
 }

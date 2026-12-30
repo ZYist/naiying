@@ -42,8 +42,8 @@ function parseSet(source){
   if(d.mode!==undefined){
    check(tag==='g'&&Object.hasOwn(controls,d.mode)&&!el.closest('defs'),'检查操纵方式')
    check(valid(nums(d.pivot||''),2)||(!d.keys&&!d.pivot),'检查骨眼坐标')
-   const pins=rows(d.pins),count={'single-rod':1,'dual-rod':2,'multi-rod':-1}[d.mode]||0
-   check((count===-1?pins.length>=3&&pins.length<=8:pins.length===count)&&pins.every(v=>valid(v,4)), '签数或签头位置错误')
+   const pins=rows(d.pins)
+   check(validRodPins(d.mode,pins), '签数或签头位置错误')
    check(!d.keys||!['fixed','attached','swap'].includes(d.mode),'固定、附着与换片不能自带位移')
    check((d.mode==='swap')===!!d.cuts,'换片需要 data-cuts')
    check(!d.phase||Number.isInteger(+d.phase)&&+d.phase>=0&&+d.phase<+period,'检查相位')

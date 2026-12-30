@@ -580,15 +580,10 @@ function pose(time){
  const hist=lag?[1,2,3,4,5,6,7,8,9,10].map(f=>rig(Math.max(0,time-f/30))):[]
  return addRods(rig(time),hist)
 }
-function addRods(m,hist){
- const names=['knot','farHand','palm']
- const weights=[.12,.19,.24,.23,.16,.09,.04,-.01,-.035,-.025]
- names.forEach((name,i)=>{
+function addRods(m,hist,targets=[[787,790],[104,790],[299,790]]){
+ bodyRodPins.forEach((name,i)=>{
   const [x,y]=m[name]
-  const base=[787,104,299][i],angle=Math.atan2(x-base,790-y)
-  let tail=0
-  hist.forEach((past,j)=>{const [px,py]=past[name];tail+=weights[j]*(Math.atan2(px-base,790-py)-angle)})
-  const r=(angle+Math.max(-.135,Math.min(.135,tail*(actor().style==='folk'?.71:.86))))/rad
+  const r=rodAngle(m[name],targets[i],hist.map(p=>p[name]),actor().style==='folk'?.71:.86)
   m['stick'+i]=[x,y,r,1.72,1,0]
  })
  return m

@@ -15,6 +15,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
   const info=await check(()=>{
    pause(true);t=0;draw()
    const {spec}=setNow,src=spec.source
+   if(validRodPins('dual-rod',[[12,20,40,640],[12,20,310,640]]))throw Error('Two rods share the same eye')
    for(const wrong of [src.replace('stage-mid','missing'),src.replace('data-pins','bad-pin'),src.replace('single-rod','dual-rod'),
     src.replace('href="#','href="https://'),src.replace('</svg>','<script>bad</script></svg>'),src.replace('data-kind','onclick'),
     src.replace('id="plum"','id="pavilion"'),src.replace('id="plum"','id="plum" transform="scale(1 3)"'),src.replace('data-keys="0','data-keys="1')]){

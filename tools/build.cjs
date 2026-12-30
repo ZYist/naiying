@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path')
 process.chdir(path.resolve(__dirname,'..'))
 const read=f=>fs.readFileSync(f,'utf8')
 const scripts=['tools/legs','tools/rig','stage/scenes','stage/paper','stage/controls',
- 'workshop/laugh','workshop/library','workshop/scenery','workshop/arrange','workshop/motion','workshop/marks','workshop/showcase','workshop/sword','workshop/app']
+ 'workshop/laugh','workshop/library','workshop/rods','workshop/scenery','workshop/arrange','workshop/motion','workshop/marks','workshop/showcase','workshop/sword','workshop/app']
 const characters=JSON.parse(read('characters/catalog.json')).map(({id,version})=>{
  const svg=read('characters/'+id+'/'+version+'.svg')
  if(!svg.includes('data-id="'+id+'"')||!svg.includes('data-version="'+version+'"'))throw Error('Asset mismatch: '+id)

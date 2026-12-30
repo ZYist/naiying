@@ -1,7 +1,7 @@
 // Output is a silent, frame-exact recording of the exported SVG, not a
 // screen capture of a running UI. Pipe the JPEG frames into FFmpeg.
 const {chromium}=require('playwright'),fs=require('node:fs'),{once}=require('node:events'),{spawn}=require('node:child_process')
-const dir='renders/sword/'
+const dir='renders/eight/'
 const {frames,fps}=JSON.parse(fs.readFileSync(dir+'report.json','utf8'))
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
