@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奶影学剑 · 三式试签 | 奶影工坊</title>
+<!-- @@LICENSE@@ -->
+<style>@@CSS@@</style></head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<g id="steel">@@BLADE@@</g>
+<g id="flower" fill="#cf9248" stroke="#703019" stroke-width="1.2"><path d="M0 -4C-20 -21 20 -21 0 -4M4 -1C11 -22 26 4 4 -1M3 3C23 6 3 26 3 3M-3 3C-3 26 -23 6 -3 3M-4 -1C-26 4 -11 -22 -4 -1"/><circle r="3.4" fill="#ffe6a3"/></g>
+</defs></svg>
+<main>
+<header><div class="brand"><b>影</b><div><small>奶影工坊　 /　 武场试演</small><h1>奶影学剑 <i>·</i> 三式试签</h1></div></div>
+<div class="modes" id="modes" aria-label="切换操签机构"></div></header>
+<div class="main">
+<div class="window">
+<div class="stage">@@SCENE@@</div>
+<div class="scrub">
+<div class="transport"><button id="play" class="lit">播放</button><button id="back" aria-label="上一帧">‹</button><button id="next" aria-label="下一帧">›</button>
+<output id="clock"></output>
+<input id="scrubber" type="range" min="166" max="261" value="166" step="1" aria-label="逐帧检查">
+<select aria-label="回放速度" id="speed"><option value="1">原速</option><option value=".5">半速</option><option value=".25">¼ 速</option></select></div>
+<div class="keys" id="cue"></div>
+</div></div>
+<aside>
+<div id="info"></div>
+<div class="options">
+<label><input type="checkbox" checked id="guide">操签拆解</label>
+<label><input type="checkbox" id="trail" checked>剑尖轨迹</label>
+<label><input type="checkbox" id="loop" checked>循环</label>
+</div>
+</aside>
+</div>
+<div class="subline"><h2>同台对照</h2><span>每格同步于上方戏台　·　角度从松手帧起算</span></div>
+<div id="tiles"></div>
+<div class="switches">
+<div><strong>试演条件</strong><small>改动后同步重算三组动作</small></div>
+<label>目标位置<select id="aim"><option value="540">偏左 540</option><option value="570" selected>台中 570</option><option value="600">偏右 600</option></select></label>
+<label>操签节拍<select id="duration"><option value="34">急 34 帧</option><option value="40" selected>常 40 帧</option><option value="46">缓 46 帧</option></select></label>
+<label>尾签走法<select id="tune"><option value="0">同一轨迹</option><option value="1">按常速校准</option></select></label>
+<label>乙签偏移<select id="bias"><option value="-3">向左 3 格</option><option value="0" selected>无偏移</option><option value="3">向右 3 格</option></select></label>
+<button id="reset">复位</button>
+</div>
+<div id="findings"></div>
+<details><summary>怎么看这次试演？</summary>
+<div class="notes"><p><b>先看签头。</b>剑尾铜环为甲，护手为乙，相距 61 格，剑尾至剑尖 218 格。戏台上保留六根人物签与一根棍签。握掌遮住缠柄，松手时腕签退开，剑签全程保留。红色与青色线分别描出甲签和乙签。双签交叉时假定前后错层。</p>
+<p><b>再看落点。</b>默认三组共享尾环轨迹，触地即停。点击「按常速校准」，用多次试跑调整尾签行程，换急拍或缓拍时保留该调整量。操签节拍会改变受力，播放器速度只改变观看速度。乙签偏移只作用于双签下落段的护手指令，孔距始终固定。落点误差为首次触地横坐标减目标值，右正左负。1 格为原始影窗的一个 SVG 单位。</p>
+<p><b>怎样算翻转？</b>记录从松手到触地的连续净转角，经过 ±180° 时不跳回。固定签的折角与剑柄锁定，长签需能从幕下伸入。两人松手后向外跳开，给剑留出空间。活动签用移动支点的阻尼物理摆，重力与阻尼为试验值。双签从两签头的相对位置求朝向，固定孔距，不给剑另写角度。</p>
+<p><b>实物与假设。</b>参考宾大博物馆的<a href="https://collections.penn.museum/collections/object/20839">直刃短剑</a>、<a href="https://collections.penn.museum/collections/object/40186">弯刀</a>与<a href="https://collections.penn.museum/collections/object/283872">长棍</a>。沿柄束线与棍身中段装签参考实物。折弯角、自由铰、双签和接地制动均属二维试验假设。未模拟金属丝挠曲、幕布摩擦或操作者的手指空间，画面内的交叠按不同深度处理。</p></div>
+</details>
+<footer>奶影工坊　·　刀剑操签验证样板　 /　 30 帧每秒　·　静音离线版</footer>
+</main>
+<script>
+const source=@@DATA@@
+@@SCRIPT@@
+</script></body></html>

@@ -6,7 +6,9 @@
     "build": "node tools/build.cjs",
     "test": "node tools/test.cjs && node tools/test-stage.cjs && node tools/test-sword.cjs",
     "sword": "npm run build && node tools/test-sword.cjs && node tools/render-sword.cjs && node tools/review-sword.cjs && node tools/replay-sword.cjs && node tools/compare-sword.cjs",
-    "showcase": "npm run build && node tools/showcase.cjs"
+    "showcase": "npm run build && node tools/showcase.cjs",
+    "rig-lab": "npm run build && node lab/build.cjs && node lab/test.cjs && node lab/accuracy.cjs",
+    "rig-film": "npm run rig-lab && node lab/render.cjs && node lab/sync.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
