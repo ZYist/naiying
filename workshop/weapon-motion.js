@@ -1,7 +1,9 @@
 // A = the brass ring, B = the guard, C = the tip. Coordinates live on the
 // 1140 × 660 screen. Angles are clockwise from the right, in radians here.
 // The actor supplies the initial pose. Only rod inputs survive the release.
-function swordTrials({initial, gripOffset, span, length}) {
+const swingSamples=new WeakSet()
+function isSwingSample(p){return swingSamples.has(p)}
+function swordTrials({initial, gripOffset, span, length, mountAngle=77}) {
   const release = 182, first = 166, last = 261, fps = 30, floor = 556
   const deg = Math.PI / 180, distance = (p,q) => Math.hypot(p[0]-q[0],p[1]-q[1])
   const sum = (p,q) => [p[0]+q[0],p[1]+q[1]]
@@ -10,7 +12,7 @@ function swordTrials({initial, gripOffset, span, length}) {
   const ease = n => limit(n)**2*(3-2*limit(n))
   const start = initial[initial.length-1], a0 = start[2]*deg
   const base = offset(start,a0,-gripOffset)
-  const bend = 77*deg, endShaft = 143*deg
+  const bend = mountAngle*deg, endShaft = 143*deg
   const gravity = 7200, damping = 3, pendulum = length*2/3
   // Hermite strokes in nominal frame units, with position and velocity at
   // each knot. Subtracting support acceleration accounts for the moving eye.
@@ -36,6 +38,7 @@ function swordTrials({initial, gripOffset, span, length}) {
     [31,-20,58,3.6,1.3],[40,0,61,0,0]]
   const unwrap=(a,b)=>b+Math.atan2(Math.sin(a-b),Math.cos(a-b))
   function run(mode, duration=40, aim=570, trim=0, bias=0) {
+    if(!['pair','fixed','free'].includes(mode))throw Error('未知控剑机构')
     const hz=fps*40/duration
     function command(t){
       const {p,acc}=stroke(tail,t)
@@ -51,21 +54,26 @@ function swordTrials({initial, gripOffset, span, length}) {
       const {ax,ay}=command(t)
       return ((gravity-ay)*Math.cos(a)+ax*Math.sin(a))/pendulum-damping*w
     }
+    function relativeGuard(t){
+      const {p:[dx,dy]}=stroke(guard,Math.min(40,t))
+      // B is independently commanded. Enforce the rigid eye spacing even
+      // when the second operator introduces a lateral error on descent.
+      const x=dx+bias*ease((t-25)/15), s=span/Math.hypot(x,dy)
+      return [x*s,dy*s]
+    }
     function advance(t,dt,a,w) {
       if(mode==='fixed')return [rod(t+dt)-bend,0]
       if(mode==='pair'){
-        const {p:[dx,dy]}=stroke(guard,Math.min(40,t+dt))
-        // A sideways miss at B builds only as the pair descends. The
-        // constraint projects that command onto the 61-unit eye circle.
-        const x=dx+bias*ease((t+dt-25)/15), s=span/Math.hypot(x,dy)
-        return [unwrap(Math.atan2(dy*s,x*s),a),0]
+        const [x,y]=relativeGuard(t+dt)
+        return [unwrap(Math.atan2(y,x),a),0]
       }
       // Midpoint integrator. Avoid sampling the previous segment's endpoint.
       const h=dt/hz, wm=w+accel(t+dt*1e-6,a,w)*h/2
       return [a+h*wm,w+h*accel(t+dt/2,a+h*w/2,wm)]
     }
     function pose(f,A,a,t,w){
-      const B=offset(A,a,span), C=offset(A,a,length)
+      const B=mode==='pair'&&f>=release?sum(A,relativeGuard(t)):offset(A,a,span)
+      const C=offset(A,a,length)
       const shaft=mode==='fixed'?(f<release?a+bend:rod(t)):Math.atan2(580-A[1],506-A[0])
       const second=Math.atan2(580-B[1],642-B[0])
       return {f,A,B,C,a,shaft,second,w,turn:(a-a0)/deg}
@@ -97,6 +105,9 @@ function swordTrials({initial, gripOffset, span, length}) {
       frames.push(impact?{...impact,f,w:0}:pose(f,command(t).p,a,t,w))
     }
     if(!impact)throw Error('未触地')
+    if(mode==='free')for(const q of frames)if(q.f>=release){
+      Object.freeze(q.A);Object.freeze(q);swingSamples.add(q)
+    }
     return {mode,frames,aim,duration,trim,impact,bias}
   }
   // Practise at normal tempo only. Translate the stroke gradually, never

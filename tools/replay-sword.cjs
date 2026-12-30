@@ -1,16 +1,17 @@
 // An enlarged technical replay. Repeat each sampled frame four times.
 // The coloured annotations are absent from the performance export.
 const {chromium}=require('playwright'),fs=require('node:fs'),{once}=require('node:events'),{spawn}=require('node:child_process')
-const dir='renders/eight/'
+const dir='renders/nine/'
 const chapters=[
- [109,'八签同台','两副影偶各有一根主签、两根手签。剑和棍各有一根兵器签。'],
- [120,'架住','剑签在尾环，棍签在后手之外的铜箍。两件兵器停住七帧。'],
- [156,'再来','奶影近手的手签在腕上，剑签在尾环。两处铆眼各走各的轨迹。'],
- [171,'上挑','棍签带动棍尾，两根手签配合。留意奶影的腕钉和剑尾环。'],
- [182,'松手','腕签随张掌退开，原剑签留在尾环。前后两帧，签头位置不变。'],
- [193,'翻转','剑签带着原来的尾环走。转头上的定向销控制剑身方向。'],
- [222,'定尖','剑尖落在台口，剑签仍在尾环上，带动剑柄绕尖轻摆。'],
- [285,'撤签','暗场时剑、棍和各自的签一同撤下。两副影偶仍由六根签操纵。']
+ [109,'九签同台','奶影与奶花各用三签。剑用甲乙双签，棍用一根中签。'],
+ [120,'架住','两处握位夹着棍签。剑压住棍身，两件兵器停在交点上。'],
+ [156,'再来','奶影的腕钉、剑柄尾环和护手分属三根签。掌底在后，四指压在缠柄前。'],
+ [171,'上挑','奶花双腕抬棍，棍身金纹处的签同步上移。剑棍交点向上走。'],
+ [182,'松手','手指松开，腕签随手退。甲乙两签保留在原孔，松手这一帧签头不跳。'],
+ [191,'翻剑','甲签牵柄尾，乙签带护手绕行。两签前后错层，签头始终相距 61 格。'],
+ [210,'落剑','护手转到尾环下方。剑尖朝下，随双签一同落向台口。'],
+ [222,'定尖','剑尖落在台中。甲签带尾环轻摆，乙签跟着收小幅度，剑尖留在原地。'],
+ [285,'撤签','换场时撤下剑、棍和三根兵器签。保留两副影偶的六根签。']
 ]
 const css=`*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:radial-gradient(ellipse at 12% 15%,#4a231d,#21100f 82%);color:#ffe3ab;font-family:'Noto Serif CJK SC',serif;padding:56px 64px 0}
 header{display:flex;align-items:center;gap:32px;font:600 36px/1.4 'Noto Serif CJK SC';letter-spacing:5px}
@@ -35,22 +36,22 @@ footer{margin-top:56px;height:4px;background:#6c4028}#bar{background:#f7af52;hei
   p.on('pageerror',e=>{throw e})
   const xml=fs.readFileSync(dir+'inspection.svg','utf8')
   await p.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style>
-  <header>奶影学剑 <span>八签拆解</span><i></i><span>四分之一速　／　奶影工坊</span></header>
+  <header>奶影学剑 <span>九签拆解</span><i></i><span>四分之一速　／　奶影工坊</span></header>
   <main>${xml}<aside><div id="frame"></div><h1></h1><p></p><ul>
   <li style="--color:#ffbe39">主签　·　颈部骨眼</li><li style="--color:#23dfcc">手签　·　近腕与远腕</li>
-  <li style="--color:#ff543b">剑签　·　剑柄尾环</li><li style="--color:#ff543b">棍签　·　后段铜箍</li></ul></aside></main>
+  <li style="--color:#ff543b">甲签　·　剑尾环</li><li style="--color:#9688ff">乙签　·　护手</li><li style="--color:#ff962f">棍签　·　两握位之间</li></ul></aside></main>
   <footer><div id="bar"></div></footer>`)
   await p.evaluate(()=>document.querySelector('svg').pauseAnimations())
   const list=Array.from({length:197},(_,i)=>i+109).filter(f=>f<=136||f>=156&&f<=241||f>=285)
   for(const [i,f] of list.entries()){
    await p.evaluate(async({f,line,progress})=>{
     const q=s=>document.querySelector(s)
-    const close=f>=156&&f<193
-    q('svg').setAttribute('viewBox',close?'294 79 586 354':'135 60 870 525')
+    const close=f>=156&&f<189
+    q('svg').setAttribute('viewBox',close?'296 59 588 355':'77 1 990 597')
     q('svg').setAttribute('preserveAspectRatio','xMidYMid slice')
     q('svg').setCurrentTime(f/30)
     for(const g of document.querySelectorAll('[data-inspect]')){
-     if(g.dataset.inspect==='main')g.setAttribute('opacity',close?'.27':'1')
+     if(g.dataset.inspect==='main')g.setAttribute('opacity',close?'.26':'1')
     }
     q('#frame').textContent='F'+f+'  /  '+(f/30).toFixed(2)+' s'
     q('h1').textContent=line[1]

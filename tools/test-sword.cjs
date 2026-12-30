@@ -1,6 +1,6 @@
 // Check all projected shafts in the clean SVG, after scrubbing the inspection overlay.
 const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright')
-const dir='renders/eight/'
+const dir='renders/nine/'
 fs.mkdirSync(dir,{recursive:true})
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
@@ -18,24 +18,35 @@ fs.mkdirSync(dir,{recursive:true})
    return Array.from({length:duelLength},(_,f)=>weaponPose(f))
   })
   const failures=await check(()=>{
+   const wrong=(a,b)=>readHandProp('jian',library.weapons.jian.replace(a,b))
    const bad=[
-    ()=>readHandProp('jian',library.weapons.jian.replace('single-rod','attached')),
-    ()=>readHandProp('jian',library.weapons.jian.replace('data-pins','data-lost')),
-    ()=>readHandProp('jian',library.weapons.jian.replace('-34 0 536','-33 0 536')),
-    ()=>readHandProp('staff',library.weapons.staff.replace('-62 0 847','0 0 847').replace('cx="-62"','cx="0"')),
+    ()=>wrong('dual-rod','single-rod'),
+    ()=>wrong('data-pins','data-lost'),
+    ()=>wrong('-34 0 468','-33 0 468'),
+    ()=>wrong('27 0 589','28 0 589'),
+    ()=>wrong('27 0 589','27 0 468'),
+    ()=>wrong('data-eye="guide"','data-eye="lost"'),
+    ()=>wrong('data-joint="dual"','data-joint="turn"'),
+    ()=>wrong('data-joint="dual"','data-joint="dual" data-bend="77"'),
+    ()=>readHandProp('staff',library.weapons.staff.replace('52.5 0 871','0 0 871').replace('cx="52.5"','cx="0"')),
     ()=>readHandProp('staff',library.weapons.staff.replace('105 0','0 0')),
-    ()=>readHandProp('jian',library.weapons.jian.replace('data-eye="key"','data-eye="lost"')),
+    ()=>readHandProp('jian',xmlText(swords.fixed.svg).replace('data-bend','data-omit')),
+    ()=>plateFromControls(swords.fixed,{head:[100,100]}),
+    ()=>plateFromControls(swords.free,{head:[100,100],swing:{a:1}}),
+    ()=>plateFromControls(jian,{head:[100,100]}),
+    ()=>plateFromControls(jian,{head:[100,100],guide:[165,100]}),
+    ()=>plateFromControls(jian,{head:[100,100],guide:[161,100],ground:[317,100]}),
     ()=>plateFromControls(staffPart,{head:[100,100]}),
-    ()=>plateFromControls(jian,{head:[100,100],turn:[101,101]}),
+    ()=>plateFromControls(staffPart,{head:[100,100],turn:[101,101],wrist:[162,116]}),
     ()=>checkRodReach([15,10,170],860),
-    ()=>plateFromControls(staffPart,{head:[100,100],turn:[108,100],wrist:[162,116]}),
-    ()=>plateFromControls(staffPart,{head:[100,100],ground:[570,556],wrist:[162,116]}),
-    ()=>{const a=Array.from({length:duelLength},(_,i)=>weaponPose(i));a[182].sword[0]+=1;checkEightRods(a)}
+    ()=>{const a=Array.from({length:duelLength},(_,i)=>weaponPose(i));a[182].sword[0]+=1;checkDuelRods(a,jian)}
    ]
    return bad.map(test=>{try{test();return false}catch(e){return e.message.startsWith('操签')}})
   })
   assert(failures.every(Boolean),'bad rig accepted '+failures)
   console.log('Rejected',failures.length,'invalid rigs or handoffs')
+  const examples=await check(()=>[xmlText(swords.fixed.svg),xmlText(swords.free.svg)])
+  for(const [i,kind] of ['fixed','pivot'].entries())fs.writeFileSync(dir+'jian-'+kind+'.svg',examples[i])
   let xml
   for(const width of [1140,390]){
    await p.setViewportSize({width,height:844})
@@ -61,7 +72,7 @@ fs.mkdirSync(dir,{recursive:true})
    })
    if(width===1140)fs.writeFileSync(dir+'inspection.svg',evidence)
    await p.screenshot({path:dir+'player-'+width+'.png'})
-   for(const [filter,n] of [['all',8],['main',2],['weapon',2],['hand',4],['staff',1],['jian',1]]){
+   for(const [filter,n] of [['all',9],['main',2],['weapon',3],['hand',4],['staff',1],['jian',2],['pole',1],['guide',1]]){
     await p.selectOption('#rodFilter',filter)
     assert.equal(await check(()=>[...$('duel-inspection').children].filter(g=>getComputedStyle(g).display!=='none').length),n)
    }
@@ -78,6 +89,41 @@ fs.mkdirSync(dir,{recursive:true})
    assert(!/NaN|Infinity|<script|foreignObject|duel-guide|duel-inspection/.test(data))
    if(xml)assert(data===xml,'export depends on playback state or viewport')
    xml=data
+   await p.click('#duelKeys button:nth-child(6)')
+   for(const [which,count] of [['fixed',8],['free',8],['pair',9],['show',9]]){
+    await p.selectOption('#duelTake',which)
+    assert.equal(await p.inputValue('#duelTime'),'197')
+    const result=await check(()=>{
+     const svg=$('duelMovie').firstElementChild,mode=$('duelTake').value
+     const root=svg.getScreenCTM().inverse()
+     let max=0
+     for(let f=166;f<=261;f++){
+      svg.setCurrentTime((f-(mode==='show'?0:166)+.02)/fps)
+      const map=(n,x=0)=>new DOMPoint(x,0).matrixTransform(root.multiply($(n).getScreenCTM()))
+      const w=weaponPose(f,mode)
+      const a=map('duel-jian',184),tip=rodPoint(w.sword,184)
+      max=Math.max(max,Math.hypot(a.x-tip[0],a.y-tip[1]))
+      if(mode==='fixed'){
+       const stick=root.multiply($('duel-jian-rod').getScreenCTM())
+       max=Math.max(max,Math.abs(Math.cos(w.sword[2]*rad+77*rad)-stick.c))
+      }
+      if(w.controls.jian.guide){
+       const b=map('duel-jian-guard-rod'),c=map('duel-jian',27)
+       max=Math.max(max,Math.hypot(b.x-c.x,b.y-c.y))
+      }
+     }
+     return {max,rods:svg.querySelectorAll('[data-rod]').length,overflow:$('duel').scrollWidth-$('duel').clientWidth}
+    })
+    if(width===1140&&which!=='show'){
+     const [clip]=await Promise.all([p.waitForEvent('download'),click('duelSave')])
+     const svg=fs.readFileSync(await clip.path(),'utf8')
+     assert(!/NaN|Infinity|<script|foreignObject|duel-guide|duel-inspection/.test(svg))
+     assert(svg.includes('data-take="'+which+'"')&&svg.includes('dur="3.2s"'))
+     fs.writeFileSync(dir+'trial-'+which+'.svg',svg)
+    }
+    assert.equal(result.rods,count)
+    assert(result.max<.01&&result.overflow<2,which+' '+JSON.stringify(result))
+   }
    await click('duelClose')
    await p.waitForFunction(()=>!$('duelMovie').firstChild)
    assert(await check(()=>skin===1&&act===7&&t===1.2&&mods[1]===6&&!$('drag').checked&&$('split').checked&&$('background').value==='pond'&&!run))
@@ -96,9 +142,9 @@ fs.mkdirSync(dir,{recursive:true})
    }
    const peak={},events=[],N=expected.length
    const channels=[...svg.querySelectorAll('[data-rod]')]
-   if(channels.length!==8||new Set(channels.map(r=>r.dataset.anchor)).size!==8)throw Error('Rod ownership')
+   if(channels.length!==9||new Set(channels.map(r=>r.dataset.anchor+'-'+r.dataset.eye)).size!==9)throw Error('Rod ownership')
    const counts={},last={},release=[]
-   let f
+   let f,prevAngle,turn=0
    const xy=(name,x=0,y=0)=>{
     const p=new DOMPoint(x,y).matrixTransform(el(name).getCTM())
     return [p.x,p.y]
@@ -126,7 +172,7 @@ fs.mkdirSync(dir,{recursive:true})
     }
     const live=channels.filter(g=>+getComputedStyle(g).opacity>.5&&getComputedStyle(g).display!=='none')
     counts[live.length]=(counts[live.length]||0)+1
-    if(live.length!==(f<285?8:6))throw Error('active rods at '+f)
+    if(live.length!==(f<285?9:6))throw Error('active rods at '+f)
     for(const g of live){
      const key=g.id.slice(5),anchor=g.dataset.anchor.slice(5)
      const [u,v]=g.dataset.local.split(' ').map(Number)
@@ -136,9 +182,9 @@ fs.mkdirSync(dir,{recursive:true})
      if(g.dataset.rod!=='weapon')continue
      const m=g.getCTM()
      metric('shaftLength',Math.abs(Math.hypot(m.d,m.c)-1))
-     const eye=el(anchor).querySelector('[data-eye="pole"]')
+     const eye=el(anchor).querySelector('[data-eye="'+g.dataset.eye+'"]')
      same('eyelet',pt,xy(anchor,+eye.getAttribute('cx'),+eye.getAttribute('cy')))
-     same('controller',expected[f].controls[anchor].head,pt)
+     same('controller',expected[f].controls[anchor][g.dataset.eye==='guide'?'guide':'head'],pt)
      if(last[key]){
       const delta=Math.hypot(last[key][0]-pt[0],last[key][1]-pt[1])
       metric('maxHeadStep',delta,34)
@@ -148,9 +194,17 @@ fs.mkdirSync(dir,{recursive:true})
     }
     if(f<285){
      same('swordRod',xy('jian',-34),xy('jian-rod'))
-     same('staffRod',xy('staff',-62),xy('staff-rod'))
-     same('turnPin',xy('jian',-26),xy('turn-head',8))
-     if(f>=181&&f<=183)release.push({f,grip,head:xy('jian-rod'),wrist:xy('rods0-stick2')})
+     same('staffRod',xy('staff',52.5),xy('staff-rod'))
+     same('guardRod',xy('jian',27),xy('jian-guard-rod'))
+     const a=xy('jian-rod'),b=xy('jian-guard-rod')
+     metric('span',Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1])-61))
+     if(f>=182&&f<222&&xy('jian',184)[1]>=556)throw Error('Early contact F'+f)
+     if(f>=181&&f<=183)release.push({f,grip,head:xy('jian-rod'),guide:xy('jian-guard-rod'),wrist:xy('rods0-stick2')})
+    }
+    if(f>=182&&f<=222){
+     const m=el('jian').getCTM(),angle=Math.atan2(m.b,m.a)
+     if(f>182)turn+=Math.atan2(Math.sin(angle-prevAngle),Math.cos(angle-prevAngle))*180/Math.PI
+     prevAngle=angle
     }
     if(f>=222&&f<285)same('plantedTip',xy('jian',184),[570,556])
     if(f<285){
@@ -173,15 +227,16 @@ fs.mkdirSync(dir,{recursive:true})
      for(const [j,part] of ['knot','farHand','palm'].entries())same('actorRod',xy(id+part),xy('rods'+i+'-stick'+j))
     }
    }
-   return {frames:N,fps:30,counts,peak,release,events}
+   return {frames:N,fps:30,counts,peak,release,events,turn}
   },expected)
   // One incoming sliding frame at each contact, then a seven-frame hold.
   // The lifted sword slips past the staff end on the three outgoing frames.
+  assert(Math.abs(report.turn+232)<.01,'Exported rotation '+report.turn)
   assert.deepEqual(report.events,expected.flatMap((_,i)=>i>=119&&i<=127||i>=165&&i<=184?[i]:[]))
   for(const first of [120,166]){
    for(let i=first+1;i<=first+6;i++)assert.deepEqual(expected[i],expected[first])
   }
-  assert.deepEqual(report.counts,{8:285,6:183})
+  assert.deepEqual(report.counts,{9:285,6:183})
   await p.setContent('<style>body{margin:0}svg{display:block}</style>'+fs.readFileSync(dir+'inspection.svg','utf8'))
   report.overlay=await p.evaluate(()=>{
    const svg=document.querySelector('svg')

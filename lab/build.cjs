@@ -12,27 +12,22 @@ fs.mkdirSync(out,{recursive:true})
   await page.setContent(read('index.html'))
   const {svg,drawing,input}=await page.evaluate(()=>{
    pause(true)
-   const root=makeShow(composeSword)
+   const root=makeShow(()=>composeSword('base'))
    const get=id=>root.querySelector('#duel-'+id)
-   const n=filmKit(1),first=166,release=182,last=261
+   const n=filmKit(1),first=strokes.first,last=strokes.last
    const part=get('jian'),bar=get('staff'),rods=get('shafts')
-   // The lab does not use any sword pose, key, joint or lane from the old
-   // flight. Only the last held pose is duplicated at the handoff.
-   const initial=Array.from({length:release-first+1},(_,i)=>weaponPose(Math.min(release-1,first+i)).sword)
-   const guard=Array.from(part.querySelectorAll('circle')).find(c=>c.getAttribute('fill')==='#21534a')
-   const input={initial,gripOffset:-jian.socket[0],span:+guard.getAttribute('cx')-jian.socket[0],length:jian.tip[0]-jian.socket[0]}
+   // Use the same held poses, SVG measurements and bend as the workshop.
+   const input=swingInput
    get('inspection').remove();get('guide').remove()
-   get('jian-rod').remove();get('staff-rod').remove()
-   part.querySelectorAll('animateTransform, [data-eye="key"]').forEach(el=>el.remove())
+   get('jian-rod').remove();get('jian-guard-rod').remove();get('landing').remove();get('staff-rod').remove()
+   part.querySelectorAll('animateTransform, [data-eye="guide"]').forEach(el=>el.remove())
    part.removeAttribute('data-joint');part.removeAttribute('transform')
    // Staff shaft under the gold diamond between the two fixed grip wraps.
-   const middle=staffSpacing/2
-   const boss=n.group(bar,{transform:'translate('+(middle-staffPart.socket[0])+' 0)'})
-   for(const eye of bar.querySelectorAll(':scope > circle'))boss.append(eye)
+   const middle=staffPart.socket[0]
    const cane=n.group(rods,{id:'practice-staff',stroke:'#361c15','stroke-linecap':'round'})
    n.element(cane,'path',{d:'M0 0V860','stroke-width':4.4})
    n.element(cane,'path',{d:'M-.7 0V860','stroke-width':1.2,stroke:'#ac6747'})
-   const staffTrack=Array.from({length:duelLength},(_,i)=>rodPoint(weaponPose(i).staff,middle))
+   const staffTrack=Array.from({length:duelLength},(_,i)=>rodPoint(weaponPose(i,'base').staff,middle))
    const kit=filmKit(duelLength/fps)
    kit.movePart(cane,staffTrack.map((p,i)=>[...p,rodAngle(p,[843,580],Array.from({length:10},(_,j)=>staffTrack[Math.max(i-1-j,0)]),.48),1,1,0]))
    // Step apart as a unit once the blades clear. Keep hands, body rods,
@@ -72,7 +67,7 @@ fs.mkdirSync(out,{recursive:true})
    root.id='theatre'
    return {svg:root.outerHTML,drawing,input}
   })
-  const assets={SCENE:svg,BLADE:drawing,DATA:JSON.stringify(input),SCRIPT:read('lab/rig.js')+'\n'+read('lab/view.js'),CSS:read('lab/style.css'),LICENSE:read('LICENSE')}
+  const assets={SCENE:svg,BLADE:drawing,DATA:JSON.stringify(input),SCRIPT:read('workshop/weapon-motion.js')+'\n'+read('lab/view.js'),CSS:read('lab/style.css'),LICENSE:read('LICENSE')}
   const html=read('lab/page.html').replace(/@@([A-Z]+)@@/g,(_,k)=>assets[k])
   fs.writeFileSync(out+'index.html',html)
   console.log('Compiled',html.length,'characters')

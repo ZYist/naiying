@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-101 -10 344 20" data-prop="naiying-prop-1" data-id="staff" data-mode="single-rod" data-pins="-62 0 847 580" data-joint="pivot" data-wrist="0 16" data-grip="0 0" data-second="105 0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-101 -10 344 20" data-prop="naiying-prop-2" data-id="staff" data-mode="single-rod" data-pins="52.5 0 871 580" data-joint="pivot" data-wrist="0 16" data-grip="0 0" data-second="105 0">
  <title>盘云 · 朱漆齐眉棍</title>
  <g stroke="#40180f" stroke-width="1.8" stroke-linejoin="round">
   <rect x="-98" y="-6.5" width="338" height="13" rx="3" fill="#a53015"/>
@@ -21,7 +21,7 @@
    <path d="M4 -6V6M43 -6V6M54 -6V6"/>
   </g>
  </g>
- <circle data-eye="pole" cx="-62" cy="0" r="6.1" fill="#edac42" stroke="#35170e" stroke-width="1.7"/>
- <circle cx="-62" cy="0" r="3.1" fill="#134541" stroke="#46180b" stroke-width="1.2"/>
- <circle cx="-62.8" cy="-0.8" r="1" fill="#fff5c2"/>
+ <circle data-eye="pole" cx="52.5" cy="0" r="6.1" fill="#edac42" stroke="#35170e" stroke-width="1.7"/>
+ <circle cx="52.5" cy="0" r="3.1" fill="#134541" stroke="#46180b" stroke-width="1.2"/>
+ <circle cx="51.7" cy="-0.8" r="1" fill="#fff5c2"/>
 </svg>

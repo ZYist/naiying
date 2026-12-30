@@ -22,18 +22,19 @@ function rodPoint([x,y,r],u,v=0){
 const rodGap=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])
 function rodAssert(ok,msg){if(!ok)throw Error('操签 · '+msg)}
 
-// Trusted built-in hand props only. Check both the declared attachment and
-// the matching physical eyelet drawn on the plate in the same coordinate system.
+// Built-in props are parsed as inert, local artwork. No user SVG injection.
 function readHandProp(id,source){
  const doc=new DOMParser().parseFromString(source,'image/svg+xml'),svg=doc.documentElement
- const d=svg.dataset
+ const d=svg.dataset,joint=d.joint
  const check=(ok,msg)=>rodAssert(ok,id+' · '+msg)
  check(!doc.querySelector('parsererror')&&svg.localName==='svg'&&svg.namespaceURI===xmlNS&&
-  d.prop==='naiying-prop-1'&&d.id===id&&!svg.hasAttribute('transform'),'皮片格式错误')
+  d.prop==='naiying-prop-2'&&d.id===id&&!svg.hasAttribute('transform'),'皮片格式错误')
  const box=nums(svg.getAttribute('viewBox')||''),pins=rows(d.pins)
  check(box.length===4&&box.every(Number.isFinite)&&box[2]>0&&box[3]>0,'画幅错误')
- check(d.mode==='single-rod'&&validRodPins(d.mode,pins),'独立兵器须有一根有效签')
- const [x,y,tx,ty]=pins[0],socket=[x,y]
+ check(['fixed','pivot','dual'].includes(joint)&&d.mode===(joint==='dual'?'dual-rod':'single-rod')&&
+  validRodPins(d.mode,pins)&&pins.every(p=>p[2]>0&&p[2]<1140&&p[3]>=580),'检查机构、签数和入幕方向')
+ check(d.key===undefined&&!svg.querySelector('[data-eye="key"]'),'旧转头缺少转动来源')
+ check(joint!=='dual'||Math.abs(pins[0][2]-pins[1][2])>=32,'双签需分别入幕')
  const inside=([u,v],r=0)=>u-r>=box[0]&&v-r>=box[1]&&u+r<=box[0]+box[2]&&v+r<=box[1]+box[3]
  const pair=name=>{
   const p=nums(d[name]||'')
@@ -46,46 +47,53 @@ function readHandProp(id,source){
    &&+el.getAttribute('r')>0&&inside(p,+el.getAttribute('r'))&&el.hasAttribute('cx')&&el.hasAttribute('cy')
    &&rodGap(p,[+el.getAttribute('cx'),+el.getAttribute('cy')])<.001,'签头与铆眼不符')
  }
- eye('pole',socket)
  const grip=pair('grip'),pin=pair('wrist')
  const second=d.second===undefined?null:pair('second')
  const tip=d.tip===undefined?null:pair('tip')
- check(ty>=580&&grip[0]===0&&grip[1]===0&&inside(grip)&&Math.hypot(...pin)>0,'检查握位与签尾方向')
+ check(grip[0]===0&&grip[1]===0&&inside(grip)&&Math.hypot(...pin)>0,'检查握位与腕钉')
  if(second)check(second[0]>=36&&second[1]===0&&inside(second),'副握位错误')
  if(tip)check(tip[0]>0&&tip[1]===0&&inside(tip),'尖端错误')
+ const socket=pins[0].slice(0,2),guide=joint==='dual'?pins[1].slice(0,2):null
+ const bind=joint==='fixed'?pair('bind'):null,bend=bind?Number(d.bend):null
+ if(bind)check(d.bend?.trim()&&Number.isFinite(bend)&&Math.abs(bend)<=180,'缺少刚接折角')
+ else check(d.bind===undefined&&d.bend===undefined,'活动眼不能传递指定转角')
  const grips=second?[grip,second]:[grip]
- check(grips.every(p=>rodGap(p,socket)>20&&rodGap([p[0]+pin[0],p[1]+pin[1]],socket)>10),'签头不可与掌片或腕钉重叠')
- check(['turn','pivot'].includes(d.joint),'缺少签头连接方式')
- const key=d.joint==='turn'?pair('key'):null
- if(key){
-  check(rodGap(socket,key)>=5&&grips.every(p=>rodGap(p,key)>20&&rodGap([p[0]+pin[0],p[1]+pin[1]],key)>10),'定向销位置错误')
-  eye('key',key)
- }else check(!d.key&&!svg.querySelector('[data-eye="key"]'),'活动铆眼不能携带定向销')
- return {id,svg,pin,grip,second,tip,socket,key,target:[tx,ty]}
+ const eyes=[['pole',socket],...(guide?[['guide',guide]]:bind?[['bind',bind]]:[])]
+ check(svg.querySelectorAll('[data-eye]').length===eyes.length,'铆眼总数错误')
+ for(const [name,p] of eyes){
+  eye(name,p)
+  check(grips.every(g=>rodGap(g,p)>20&&rodGap([g[0]+pin[0],g[1]+pin[1]],p)>10),'签头不可与掌片或腕钉重叠')
+  if(name!=='pole')check(rodGap(socket,p)>10,'两处连接过近')
+ }
+ return {id,svg,joint,pin,grip,second,tip,socket,guide,bind,bend,pins,target:pins[0].slice(2)}
 }
 
-// Two known locations on a rigid plate specify one planar transform. The
-// second constraint can be a wrist, a keyed turning head or a planted tip.
+function poseAtRod(prop,head,a){
+ rodAssert(Number.isFinite(a)&&head?.length===2&&head.every(Number.isFinite),'无效的签头或朝向')
+ return [...rodPoint([...head,a],-prop.socket[0],-prop.socket[1]),a]
+}
 function solveRodPlate(prop,head,other,goal){
  const [x,y]=prop.socket
  rodAssert(head?.every(Number.isFinite)&&other&&goal&&rodGap(prop.socket,other)>.01&&
   Math.abs(rodGap(head,goal)-rodGap(prop.socket,other))<.001,prop.id+' · 缺少方向约束或孔距改变')
- const a=(Math.atan2(goal[1]-head[1],goal[0]-head[0])-Math.atan2(other[1]-y,other[0]-x))/rad
- return [...rodPoint([head[0],head[1],a],-x,-y),a]
+ return poseAtRod(prop,head,(Math.atan2(goal[1]-head[1],goal[0]-head[0])-Math.atan2(other[1]-y,other[0]-x))/rad)
 }
 function plateFromControls(prop,control){
- const {head,wrist,turn,ground}=control
- rodAssert(!ground||prop.tip,prop.id+' · 缺少落点轴心')
- rodAssert(!turn||prop.key,prop.id+' · 活动铆眼无法传递转角')
+ const {head,wrist,guide,shaft,swing,ground}=control
+ const check=(ok,msg)=>rodAssert(ok,prop.id+' · '+msg)
+ check(control.turn==null&&control.angle==null&&!!guide===!!prop.guide,'检查签头数，禁用虚拟转头')
+ check((shaft!=null)===(prop.joint==='fixed'),'刚接签必须且只能从杆身取角')
+ check(!ground||prop.tip,'缺少落地骨点')
+ check(!swing||(prop.joint==='pivot'&&!wrist&&isSwingSample(swing)&&rodGap(swing.A,head)<.001),'活动眼只接受同一支点的积分状态')
  let pose
- if(ground&&prop.tip)pose=solveRodPlate(prop,head,prop.tip,ground)
+ if(guide)pose=solveRodPlate(prop,head,prop.guide,guide)
+ else if(prop.joint==='fixed')pose=poseAtRod(prop,head,shaft-prop.bend)
  else if(wrist)pose=solveRodPlate(prop,head,prop.pin,wrist)
- else{
-  rodAssert(prop.key&&turn,prop.id+' · 单个活动铆眼不能独自控角')
-  pose=solveRodPlate(prop,head,prop.key,turn)
- }
- if(prop.key)rodAssert(turn&&rodGap(rodPoint(pose,...prop.key),turn)<.001,prop.id+' · 定向销错位')
- if(wrist)rodAssert(rodGap(rodPoint(pose,...prop.pin),wrist)<.001,prop.id+' · 腕钉错位')
+ else if(swing)pose=poseAtRod(prop,head,swing.a/rad)
+ else if(ground)pose=solveRodPlate(prop,head,prop.tip,ground)
+ else check(false,'活动眼脱手后缺少摆动状态')
+ if(wrist)check(rodGap(rodPoint(pose,...prop.pin),wrist)<.001,'腕钉错位')
+ if(ground)check(rodGap(rodPoint(pose,...prop.tip),ground)<.001,'落点与操签冲突')
  return pose
 }
 function checkRodReach(shaft,length,edge=580){

@@ -115,7 +115,10 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 #duel:has(#rodTools:not([hidden])) #duelMovie svg{width:min(100%,94vh)}
 #duelNote{min-height:1.55em}
 @media(max-width:740px){#rodTools{gap:5px 11px;font-size:12px}#duel .push{margin-left:auto}#duelNote{min-height:3.1em}}
-#duel .bar{padding:11px 0}
+#duel .bar{padding:11px 0;gap:12px;flex-wrap:wrap}
+#duelTake{font-size:13px;padding:5px 8px}
+#duelKeys.sample{grid-template-columns:repeat(4,1fr)}
+#rodStatus{font-variant-numeric:tabular-nums}
 @media(max-width:740px){
  #duel{padding:0 10px 12px}
  #duelKeys{grid-template-columns:repeat(4,1fr);gap:5px}
@@ -183,7 +186,13 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
 <details><summary>素材导入说明</summary><p>角色须符合 naiying-1 骨架规范。下载样板，保留部件 ID 和铆点，修改 data-id、data-name、data-version 后导入。</p><p>分层 SVG 请用顶部「布景」导入。普通背景支持 PNG、JPEG、WebP 和静态 SVG，居中裁切至影窗。点击「保存工坊」可将本次素材和动作打包进一个 HTML。说话只演示口型。</p></details>
 </div></aside></main>
 <dialog id="duel" aria-labelledby="duelTitle">
- <div class="bar"><h2 id="duelTitle">奶影学剑</h2><small>花园戏台　·　八签试演　／　15.6 秒</small>
+ <div class="bar"><h2 id="duelTitle">奶影学剑</h2><small>花园戏台</small>
+ <select id="duelTake" aria-label="正片与试签">
+  <option value="show">九签正片 · 15.6 秒</option>
+  <option value="fixed">试签 · 固定签</option>
+  <option value="free">试签 · 活动签</option>
+  <option value="pair">试签 · 双签</option>
+ </select>
  <button class="push" id="duelClose">返回工坊</button></div>
  <div id="duelMovie"></div>
  <div class="row"><input type="range" id="duelTime" min="0" value="0" aria-label="学剑进度"><output id="duelClock"></output></div>
@@ -198,10 +207,10 @@ textarea{width:100%;padding:10px;background:#170f0e;color:#ffcd91;margin:10px 0;
  <div id="rodTools" hidden>
   <select id="rodFilter" aria-label="突出显示操签">
    <option value="all">全部签</option><option value="main">主签</option><option value="hand">手签</option>
-   <option value="weapon">兵器签</option><option value="jian">只看剑签</option><option value="staff">只看棍签</option>
+   <option value="weapon">兵器签</option><option value="jian">只看剑签</option><option value="pole">甲签 · 尾环</option><option value="guide">乙签 · 护手</option><option value="staff">只看棍签</option>
   </select>
   <output id="rodCount"></output>
-  <b class="brass">● 主签</b><b class="green">● 近手 / 远手</b><b class="red">● 剑签 / 棍签</b>
+  <b class="brass">● 主签</b><b class="green">● 近手 / 远手</b><b class="red">● 甲签</b><b id="guardKey" style="color:#bbafff">● 乙签</b><b style="color:#ffae63">● 棍签</b>
   <span id="rodStatus"></span>
  </div>
  <p id="duelNote"></p>

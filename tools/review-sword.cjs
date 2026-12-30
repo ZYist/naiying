@@ -1,28 +1,28 @@
 // Frame plates and isolated details are sampled from the same live SMIL.
 const {chromium}=require('playwright'),fs=require('node:fs')
-const dir='renders/eight/'
+const dir='renders/nine/'
 const story=[
  [22,'合掌','奶影回腕握剑，奶花双手架棍。'],
  [55,'出鞘','顺鞘抽直，待剑尖离鞘才转腕。'],
  [88,'亮剑','奶影沉身，先把剑锋立稳。'],
  [120,'架住','剑压棍身，两件兵器停住七帧。'],
  [181,'上挑','奶花顺势翻棍，剑随交点抬起。'],
- [197,'脱手','手已摊开，剑却自己转了起来。'],
+ [197,'脱手','双签翻剑，两人同时跳开。'],
  [222,'落定','剑尖点地，两人跟着一缩。'],
  [264,'对视','“剑倒是站稳了。”'],
  [349,'捧腹','奶影先笑，奶花慢十帧跟上。']
 ]
-const release=[359,213,251,138],stage=[70,42,1000,550]
+const release=[359,207,262,144],stage=[70,42,1000,550]
 const close=[
- [120,'八签同台','两根主签、四根手签、两根兵器签。',stage,'all'],
- [120,'剑签装在尾环','尾环大销与金色小销同属一个签头。',[402,271,137,75],'clean'],
- [120,'棍签装在铜箍','签头在后手之外，避开两处握位。',[589,246,365,201],'staff'],
- [181,'上挑 · 仍在手中','青点落在腕钉，红点落在尾环。',release,'jian'],
- [182,'松手 · 签头不动','前后两帧，尾环都在同一位置。',release,'jian'],
- [185,'分离 · 手退剑起','腕签随张掌退开，剑签带柄向右。',release,'jian'],
- [197,'翻转','原剑签持续控制剑身方向。',[304,114,466,257],'jian'],
- [222,'定尖','剑尖固定在台口，剑签仍扣着尾环。',[310,294,554,305],'weapon'],
- [349,'捧腹','兵器与签已同撤，两副影偶保留六签。',stage,'all']
+ [120,'九签同台','两根主签、四根手签、三根兵器签。',stage,'all'],
+ [120,'剑签分接两眼','甲签扣在柄尾，乙签接在护手。',[396,247,168,93],'jian'],
+ [120,'棍签移到中段','金纹处的棍签与两处腕钉分开。',[566,193,338,186],'staff'],
+ [181,'上挑 · 握紧','青点在腕钉，红点在尾环，紫点在护手。',release,'jian'],
+ [182,'松手 · 签头不动','撤掉握掌，保留原来的两根剑签。',release,'jian'],
+ [186,'分离 · 手退剑升','腕签退到左侧，剑签向右提起。',release,'jian'],
+ [197,'错层翻剑','两根签在幕面交叉，甲签在前。',[292,80,526,290],'jian'],
+ [222,'定尖','护手位于尾环下方，剑尖点地。',[309,300,528,291],'weapon'],
+ [349,'捧腹','兵器与三签已撤，两副影偶保留六签。',stage,'all']
 ]
 const css=`*{box-sizing:border-box}body{width:1920px;margin:0;padding:60px 66px 42px;background:radial-gradient(ellipse at 14% 6%,#4a2218 0%,#281410 56%,#1c0f0e 100%);color:#ffe7b8;font-family:'Noto Serif CJK SC',serif}
 header{display:flex;align-items:center;gap:32px;margin-bottom:42px}
@@ -68,8 +68,8 @@ footer{border-top:1px solid #935a38;margin-top:41px;padding-top:24px;display:fle
     const uri=(await p.screenshot()).toString('base64')
     cards.push(`<figure><img src="data:image/png;base64,${uri}"><h2><b>F${String(f).padStart(3,'0')}</b>${name}</h2><p>${text}</p></figure>`)
    }
-   const title=j?'八签拆解':'奶影学剑'
-   const notes=j?'金色为主签，青色为手签，朱红为兵器签。中排使用相同取景，便于核对松手瞬间。':'从 F000 开始计帧。先看出鞘，再看两次交锋，最后看脱手后的眼神。'
+   const title=j?'九签拆解':'奶影学剑'
+   const notes=j?'金为主签，青为手签，朱红为甲签，紫为乙签，橙为棍签。中排同一取景核对换掌。':'从 F000 开始计帧。先看出鞘，再看两次交锋，最后看脱手后的眼神。'
    await sheet.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style><header><div class="stamp">奶影<br>工坊</div><h1>${title}</h1><div class="rule"></div><div class="ref">${j?'奶影学剑　／　签头与铆眼':'花园戏台　／　关键帧'}<br>30 帧每秒　·　15.6 秒</div></header><main>${cards.join('')}</main><footer><span>${notes}</span><span>奶影戏　◆　${j?'02':'01'} / 02</span></footer>`)
    await sheet.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))})
    await sheet.screenshot({fullPage:true,path:dir+(j?'rods':'story')+'.jpg',quality:96})

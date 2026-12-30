@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright')
-const lab=require('./rig'),dir='renders/rig-lab/'
+const lab=require('../workshop/weapon-motion'),dir='renders/rig-lab/'
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
  try{
