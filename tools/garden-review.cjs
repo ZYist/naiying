@@ -4,7 +4,7 @@ const out='renders/garden/'
 fs.mkdirSync(out,{recursive:true})
 const read=file=>fs.readFileSync(file,'utf8')
 ;(async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium'})
+ const b=await chromium.launch({executablePath:process.env.CHROME||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
  try{
  const p=await b.newPage({offline:true,viewport:{width:1920,height:900}})
  const a=await b.newPage({offline:true})

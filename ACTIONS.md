@@ -2,7 +2,7 @@
 
 两个角色共用 30 个动作。打开工坊，选中动作，点 **看定格**。先认轮廓，再用前后单帧看发力和收势。切换角色时保留进度，方便比较奶影的急顿和奶花的飘带。
 
-[30 式动作图谱](actions.jpg)　·　[捧腹大笑四帧对照](laugh.jpg)　·　[双人同步对照](https://raw.githubusercontent.com/ZYist/naiying/main/compare.mp4)　·　[回到工坊说明](README.md)
+[30 式动作图谱](actions.jpg)　·　[捧腹大笑四帧对照](laugh.jpg)　·　[双人同步对照](https://raw.githubusercontent.com/ZYist/naiying/348f4e430cd4be3754487410e5e03c628fcdee7e/compare.mp4)　·　[回到工坊说明](README.md)
 
 ## 像素素材库怎样拆动作
 

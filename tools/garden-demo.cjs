@@ -19,7 +19,7 @@ li.on{color:#ffdda6}li.now{color:#ffbd68;font-weight:bold}li.now:after{content:'
 .progress{height:3px;position:fixed;left:0;bottom:0;background:#f5ae5d}
 `
 ;(async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium'})
+ const b=await chromium.launch({executablePath:process.env.CHROME||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
  try{
  const p=await b.newPage({offline:true,viewport:{width:1920,height:1080}})
  p.on('pageerror',e=>{throw e})

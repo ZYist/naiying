@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资产图录 · 奶影工坊 v@@VERSION@@</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--red:#942f1b;--ink:#39221b;--gold:#e4b372;--serif:'Noto Serif CJK SC','Songti SC',SimSun,serif}
+body{margin:0;color:var(--ink);background:#f6eedf;font:15px/1.6 'Noto Sans CJK SC',system-ui,sans-serif}
+.wrap{width:min(92%,1180px);margin:auto}
+header{background:radial-gradient(ellipse at 30% 0,#642119,transparent 74%),#361612;color:#ffe0a6;border-bottom:4px solid #b58447}
+header .wrap,.tools,nav,.top,.downloads,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap{padding:30px 0 27px;gap:22px}
+.stamp{font:800 21px/1.05 var(--serif);transform:rotate(-5deg);padding:5px;border:2px solid #f3c175;outline:3px double #b5562c;background:#982f1e}
+h1,h2,h3{font-family:var(--serif);margin:0;letter-spacing:2px;line-height:1.35}
+h1{font-size:36px}header b{color:#eab97a;font:14px monospace;letter-spacing:1px}
+header p{margin:0 0 0 auto;color:#ecc899;font-size:14px;letter-spacing:1px}
+.tools{margin:24px 0;justify-content:space-between}
+nav{gap:4px;padding:4px;background:#eaddc7;border-radius:9px}
+button,input{font:inherit;border:0;border-radius:6px;color:inherit}
+button{background:transparent;padding:6px 15px;cursor:pointer}
+button[aria-pressed=true]{background:#8c2c19;color:#fff4d8}
+button:hover,a:hover{box-shadow:0 0 0 1px #bc824d}
+input{background:#fffcf4;border:1px solid #cfb897;padding:8px 14px;width:min(100%,268px)}
+h2{display:flex;align-items:center;gap:12px;margin:32px 0 14px;font-size:23px}
+h2:before{content:'';background:#a53723;transform:rotate(45deg);width:10px;height:10px}
+h2:after{content:'';height:1px;background:#d6be97;flex:1}
+h2 small{font:14px monospace;color:#946429}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{border:1px solid #d5bd98;border-radius:9px;overflow:hidden;background:#fffbf1;display:flex;flex-direction:column}
+figure{margin:0;height:157px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;background:radial-gradient(ellipse,#fff8d9,#ebd1a1);border-bottom:1px solid #dbc297}
+figure img{height:100%;width:92%;object-fit:contain;min-height:0;max-height:157px;padding:17px}
+[data-id=spear] img,[data-id=staff] img,[data-id=jian] img{transform:rotate(-14deg)}
+[data-group="0"] .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-group="0"] article{display:grid;grid-template-columns:40% 1fr}
+[data-group="0"] img{padding:4px;max-height:164px}
+[data-group="0"] figure{height:100%;min-height:164px;border:0;border-right:1px solid #dbc297}
+[data-group="2"] figure{height:auto;aspect-ratio:900/660}
+[data-group="2"] img{width:100%;padding:0;max-height:none}
+.copy{display:flex;flex-direction:column;padding:17px 19px;flex:1}
+.top{justify-content:space-between;gap:4px}h3{font-size:20px}
+code{font:13px monospace;color:#80613e;overflow-wrap:anywhere}
+.info{font-size:14px;color:#7f5a37;margin:6px 0 14px}
+.downloads{margin-top:auto;gap:7px}
+a{border-radius:5px;padding:5px 9px;border:1px solid #d4ba91;color:#7f412a;text-decoration:none;font-size:13px}
+a:first-child{background:#942f1b;color:#fff6e3;border-color:#942f1b}
+footer{padding:23px 0 38px;margin-top:30px;border-top:1px solid #d5bb94;font-size:13px;color:#765535}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:920px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}[data-group="0"] .cards{grid-template-columns:1fr}header p{width:100%}}
+@media(max-width:620px){.wrap{width:92%}header .wrap{gap:16px;padding:22px 0}header p{font-size:12px}h1{font-size:26px}.stamp{font-size:17px}nav{width:100%;justify-content:space-between}button{padding:6px 8px;flex:1;font-size:14px}input{width:100%}.cards{grid-template-columns:1fr;gap:12px}.copy{padding:13px}.top{gap:3px}h3{font-size:18px}h2{font-size:20px;margin-top:20px}.tools{margin:16px 0}.downloads{gap:5px}a{font-size:12px;padding:4px 6px}}
+</style>
+<header><div class="wrap"><div class="stamp">奶影<br>工坊</div><div><h1>资产图录</h1><b>奶影工坊　 /　v@@VERSION@@</b></div><p>下载 SVG 原件，在工坊中导入对应类别。<br>剑与棍用于《奶影学剑》，空台图可作静态背景。</p></div></header>
+<main class="wrap">
+<div class="tools"><nav aria-label="按类别筛选"></nav><input type="search" placeholder="搜索名称或 ID" aria-label="搜索名称或 ID"></div>
+<div id="list"></div><p id="none" hidden>没有匹配的资产。试试其他名称或类别。</p>
+<footer>奶影工坊　·　© 2026 ZYist　　第三方素材权利归各自权利人。<details><summary>MIT License</summary><pre>@@LICENSE@@</pre></details></footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+const {groups,items,assets}=JSON.parse(document.getElementById('data').textContent)
+const add=(parent,tag,text='',cls='')=>{
+ const node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node
+}
+const input=document.querySelector('input'),nav=document.querySelector('nav')
+let tab=-1
+function filter(){
+ const q=input.value.trim().toLowerCase()
+ let total=0
+ for(const btn of nav.children)btn.setAttribute('aria-pressed',+btn.dataset.tab===tab)
+ for(const section of document.querySelectorAll('section')){
+  let n=0
+  for(const card of section.querySelectorAll('article')){
+   card.hidden=(tab!==-1&&+section.dataset.group!==tab)||!card.dataset.search.includes(q)
+   if(!card.hidden)n++
+  }
+  section.hidden=!n
+  section.querySelector('small').textContent=String(n).padStart(2,'0')
+  total+=n
+ }
+ document.getElementById('none').hidden=!!total
+}
+for(const [i,name] of ['全部',...groups].entries()){
+ const btn=add(nav,'button',name);btn.dataset.tab=i-1
+ btn.onclick=()=>{tab=i-1;filter()}
+}
+groups.forEach((group,i)=>{
+ const section=add(document.getElementById('list'),'section')
+ section.dataset.group=i
+ add(add(section,'h2',group),'small')
+ const cards=add(section,'div','','cards')
+ for(const item of items.filter(x=>x.group===i)){
+  const card=add(cards,'article')
+  card.dataset.id=item.id;card.dataset.search=(item.title+' '+item.id+' '+item.info).toLowerCase()
+  const img=add(add(card,'figure'),'img')
+  img.src=item.thumb;img.alt=item.title
+  const body=add(card,'div','','copy'),top=add(body,'div','','top')
+  add(top,'h3',item.title);add(top,'code',item.id)
+  add(body,'div',item.info,'info')
+  const links=add(body,'div','','downloads')
+  for(const id of item.files){
+   const f=assets[id],a=add(links,'a',f.title)
+   a.href=f.url;a.download=f.name;a.dataset.asset=id;a.title=f.file
+  }
+ }
+})
+input.oninput=filter;filter()
+</script>
+</html>

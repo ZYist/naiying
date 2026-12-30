@@ -1,0 +1,8 @@
+[
+  {"id":"fan",   "action":"fold"},
+  {"id":"tea",   "action":"serve"},
+  {"id":"spear", "action":"thrust"},
+  {"id":"ball",  "action":"pass"},
+  {"id":"jian",  "action":"duel"},
+  {"id":"staff", "action":"duel"}
+]

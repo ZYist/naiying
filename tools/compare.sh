@@ -15,7 +15,7 @@ while read -r name start end pose; do
   i=$((i+1))
   filter+=",drawtext=fontfile=$font:text='$(printf '%02d' "$i")   /   $name':fontsize=40:fontcolor=0xffeac9:x=(w-tw)/2:y=21:enable='between(n,$start,$end)'"
 done < "$cues"
-ffmpeg -loglevel error -y -i "renders/naiying-$left-$scene/demo.mp4" -i "renders/naihua-$right-$scene/demo.mp4" -filter_complex "$filter" -c:v libx264 -crf 17 -movflags +faststart compare.mp4
+ffmpeg -loglevel error -y -i "renders/naiying-$left-$scene/demo.mp4" -i "renders/naihua-$right-$scene/demo.mp4" -filter_complex "$filter" -c:v libx264 -crf 17 -movflags +faststart renders/compare.mp4
 # Two examples from each new category. Full poses are in the action guide.
 poses=$(awk 'NR==1||NR==6||NR==8||NR==11||NR==17||NR==21 {printf "%seq(n,%d)",sep,$4;sep="+"}' "$cues")
-ffmpeg -loglevel error -y -i compare.mp4 -vf "select='$poses',scale=860:-2,tile=2x3:padding=10:color=0x211311" -frames:v 1 -q:v 2 comparison.jpg
+ffmpeg -loglevel error -y -i renders/compare.mp4 -vf "select='$poses',scale=860:-2,tile=2x3:padding=10:color=0x211311" -frames:v 1 -q:v 2 renders/comparison.jpg

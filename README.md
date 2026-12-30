@@ -1,4 +1,27 @@
-# 奶影工坊 v1.3.0-props.1 · 四件小戏
+# 奶影工坊 v1.3.0 · 布景与持具
+
+用一份 HTML 排演《奶影戏》。两副独立影偶、六景、30 式动作和六件道具都已内嵌。下载本版 [index.html](index.html)，在 Chrome 或 Edge 打开即可离线使用。
+
+**[资产索引](ASSETS.md)　·　[版本记录](CHANGELOG.md)　·　[贡献指南](CONTRIBUTING.md)　·　[MIT 许可](LICENSE)**
+
+| 想做什么 | 从哪里开始 |
+| --- | --- |
+| 自己排一段戏 | 选角色与动作，调整姿势和速度，点「导出动态 SVG」 |
+| 改画或替换素材 | [角色规范](characters/FORMAT.md) · [幕景规范](stage/FORMAT.md) · [道具规范](props/FORMAT.md) |
+| 观察操签和遮挡 | 顶栏「持具小戏」「奶影学剑」，打开「操签检查」 |
+| 浏览和下载原件 | 离线包内打开 `catalog.html`。源码目录也可运行 `npm run catalog` 生成 |
+
+### 选哪个包
+
+| 文件 | 用途 |
+| --- | --- |
+| `naiying-studio-v1.3.0.zip` | 离线排戏。解压打开 `index.html`，或用 `catalog.html` 按名称和 ID 找原件 |
+| `naiying-assets-v1.3.0.zip` | 集中改画。含 22 份 SVG、三类清单和格式规范，保留角色旧版 |
+| `naiying-project-v1.3.0.zip` | 开发与复查。含工坊、源码、图录、动作样片、操签检查和报告 |
+
+在源码目录运行 `npm run release` 可生成这三种包和 `SHA256SUMS`。历版大文件和平台成片见[历史发行](ASSETS.md#历史发行)。
+
+## 四件小戏
 
 打开[离线工坊](index.html)，点「持具小戏」。从菜单选丹桂折扇、青釉茶盏、赤缨长枪或八瓣绣球。每段 4.8 秒。奶影和奶花都能领演。换角保留当前帧。
 
@@ -28,13 +51,13 @@
 
 ## 花园戏台样板
 
-打开本分支的 [index.html](index.html)，点「布景」，即可从七层里挑一件景物拖动。勾选「空台」和「道具签」，看一只彩蝶怎样从梅梢飞起。勾选「骨眼与签头」，可单步查看签头如何跟随蝶身。把西侧牡丹拖到脚前，再把花栏拖到同处，可以看出影偶前后的遮挡关系。
+打开 [index.html](index.html)，点「布景」，即可从七层里挑一件景物拖动。勾选「空台」和「道具签」，看一只彩蝶怎样从梅梢飞起。勾选「骨眼与签头」，可单步查看签头如何跟随蝶身。把西侧牡丹拖到脚前，再把花栏拖到同处，可以看出影偶前后的遮挡关系。
 
 [幕景与操签规范](stage/FORMAT.md)　·　[花园分层原件](stage/garden/1.0.svg)　·　[双签练习样板](stage/template.svg)　·　[角色规范](characters/FORMAT.md)
 
 ![花园戏台与奶影](stage/previews/naiying-garden.jpg)
 
-分层幕景以花园戏台为样板。其余五景仍使用旧版绘制流程。奶影、奶花都保留 1.2.1 版。下面的发行包和历史视频仍指向原有正式版。新样板可直接离线使用，也可以从这个分支重新构建。
+花园支持七层布景。其余五景沿用程序绘制。奶影、奶花各自保留 v1.2.1。
 
 ### 重建样板演示
 
@@ -47,23 +70,23 @@ node tools/garden-review.cjs ./old-index.html
 node tools/garden-demo.cjs | ffmpeg -f image2pipe -framerate 30 -vcodec mjpeg -i - -pix_fmt yuv420p -c:v libx264 -crf 15 -movflags +faststart renders/garden/garden-demo.mp4
 ```
 
-## 正式版 v1.2.1 · 笑满影窗
+## 笑满影窗 · 六折双人展演
 
 一张影窗，两副影偶，六幅幕景。打开离线 HTML，给奶影和奶花排一段皮影戏，再导出能循环播放的 SVG。
 
-**[下载离线工坊 v1.2.1](https://github.com/ZYist/naiying/raw/downloads/naiying-studio-v1.2.1.zip)**　·　[发行说明](https://github.com/ZYist/naiying/releases/tag/studio/v1.2.1)　·　[30 式动作图谱](actions.jpg)　·　[角色 SVG 规范](characters/FORMAT.md)　·　[MIT 许可](LICENSE)
+**[历史工坊 v1.2.1](https://github.com/ZYist/naiying/raw/767138dfec376729ac4fb3fa7d7a5e902b81e969/naiying-studio-v1.2.1.zip)**　·　[发行说明](https://github.com/ZYist/naiying/releases/tag/studio/v1.2.1)　·　[30 式动作图谱](actions.jpg)　·　[角色 SVG 规范](characters/FORMAT.md)　·　[MIT 许可](LICENSE)
 
 [![《笑满影窗》双人皮影戏。左边的奶影和右边的奶花一起捧腹大笑。](showcase.svg)](showcase.svg)
 
 **《笑满影窗》**　奶影刚笑弯了腰，奶花又仰起了头。两人好不容易站稳，便要比一比谁的台步更稳，谁的跟头翻得更好。
 
-[播放本分支的双人展演](showcase.svg)　·　[观看 MP4](https://github.com/ZYist/naiying/raw/downloads/naiying-showcase-v1.2.1.mp4)　·　[六景图录](stage/gallery.jpg)　·　[动作谱与参考](ACTIONS.md)
+[播放 v1.3.0 展演](showcase.svg)　·　[历史 MP4 · v1.2.1](https://github.com/ZYist/naiying/raw/767138dfec376729ac4fb3fa7d7a5e902b81e969/naiying-showcase-v1.2.1.mp4)　·　[六景图录](stage/gallery.jpg)　·　[动作谱与参考](ACTIONS.md)
 
 全片 53.6 秒，六折戏里穿插了全部 30 个动作，静音循环。页面只显示首帧时，可以在浏览器中单独打开 SVG，或播放 MP4。
 
 ## 一笑之间
 
-v1.2.1 重排了 5.4 秒的[捧腹大笑](https://github.com/ZYist/naiying/raw/downloads/naiying-laugh-duo-v1.2.1.gif)。两手先分开，跟着笑声往上一提。等笑弯了腰，指尖才在肚皮下方碰到一起。抬头睁眼，刚缓过一口气，又笑起来了。
+v1.2.1 重排了 5.4 秒的[捧腹大笑](https://github.com/ZYist/naiying/raw/767138dfec376729ac4fb3fa7d7a5e902b81e969/naiying-laugh-duo-v1.2.1.gif)。两手先分开，跟着笑声往上一提。等笑弯了腰，指尖才在肚皮下方碰到一起。抬头睁眼，刚缓过一口气，又笑起来了。
 
 ![奶影与奶花捧腹大笑的四个瞬间。第 22 帧仰笑，第 69 帧提手，第 89 帧扣腹，第 106 帧睁眼回气。](laugh.jpg)
 
@@ -83,7 +106,7 @@ v1.2.1 重排了 5.4 秒的[捧腹大笑](https://github.com/ZYist/naiying/raw/d
 | 通用 | 待机、奔跑、后闪、出拳、踢腿、受击 | 14.4 秒 |
 | 身段 | 文生徐步、花旦掐腰、老生登场、武生疾步、风摆柳、扭身亮相、提脚回身、双袖抖、翻跟头 | 33.3 秒 |
 
-[双人同步对照](https://raw.githubusercontent.com/ZYist/naiying/main/compare.mp4)在花园戏台演示笑场、通用、身段三组共 21 个动作，时长 66.7 秒。「全部连播」含 30 个动作，时长 91.8 秒。说话只演示下颌、眨眼与手势。
+[双人同步对照](https://raw.githubusercontent.com/ZYist/naiying/348f4e430cd4be3754487410e5e03c628fcdee7e/compare.mp4)在花园戏台演示笑场、通用、身段三组共 21 个动作，时长 66.7 秒。「全部连播」含 30 个动作，时长 91.8 秒。说话只演示下颌、眨眼与手势。
 
 想自己排戏，先看[动作谱](ACTIONS.md)。里面有这 21 个动作的定格帧、重拍和收势，以及三家像素素材库和冀东等地皮影表演资料的出处。各组的时间由工坊按每秒 30 帧编排。
 
@@ -122,6 +145,8 @@ v1.2.1 重排了 5.4 秒的[捧腹大笑](https://github.com/ZYist/naiying/raw/d
 | 想做什么 | 工坊里的操作 |
 | --- | --- |
 | 画一个新角色 | [下载青衣样板](characters/template.svg)，按[角色规范](characters/FORMAT.md)保留部件 ID 和铆点，更新名称、ID 和版本后点「导入角色」。 |
+| 编辑幕景 | 「导入幕景」载入[七层花园](stage/garden/1.0.svg)，修改后点「保存幕景」。 |
+| 替换道具 | 「持具小戏」内导入[茶盏样板](props/template.svg)。保存工坊会包含新增皮片。 |
 | 用自己的背景 | 点「导入背景」。支持 20 MB 以内的 PNG、JPEG、WebP、静态 SVG。图片居中裁切为 848 × 551 的影窗比例，并以双倍分辨率内嵌为 PNG。 |
 | 保存可继续编辑的项目 | 点「保存工坊」，新 HTML 会带上素材、所选角色、幕景、动作、速度与姿态偏移。原文件不会自动改写。再次打开从动作开头播放。 |
 | 只取一件素材 | 「保存角色 SVG」保留可导入的原始角色。「保存背景」导出空舞台。「保存定格」截取当前姿态。 |
@@ -131,8 +156,8 @@ v1.2.1 重排了 5.4 秒的[捧腹大笑](https://github.com/ZYist/naiying/raw/d
 
 | 角色 | 独立角色包 | 角色原件 | 版本记录 |
 | --- | --- | --- | --- |
-| 奶影 · 黄身白肚，黑掌黑足 | [奶影 v1.2.1](https://github.com/ZYist/naiying/raw/downloads/naiying-v1.2.1.zip) | [导入用 SVG](characters/naiying/1.2.1.svg) | [奶影更新记录](characters/naiying/CHANGELOG.md) |
-| 奶花 · 镂花腹片，石绿护腕，红飘带 | [奶花 v1.2.1](https://github.com/ZYist/naiying/raw/downloads/naihua-v1.2.1.zip) | [导入用 SVG](characters/naihua/1.2.1.svg) | [奶花更新记录](characters/naihua/CHANGELOG.md) |
+| 奶影 · 黄身白肚，黑掌黑足 | [奶影 v1.2.1](https://github.com/ZYist/naiying/raw/767138dfec376729ac4fb3fa7d7a5e902b81e969/naiying-v1.2.1.zip) | [导入用 SVG](characters/naiying/1.2.1.svg) | [奶影更新记录](characters/naiying/CHANGELOG.md) |
+| 奶花 · 镂花腹片，石绿护腕，红飘带 | [奶花 v1.2.1](https://github.com/ZYist/naiying/raw/767138dfec376729ac4fb3fa7d7a5e902b81e969/naihua-v1.2.1.zip) | [导入用 SVG](characters/naihua/1.2.1.svg) | [奶花更新记录](characters/naihua/CHANGELOG.md) |
 
 工坊、奶影和奶花分别维护版本。每个角色包都含一份可导入的角色原件和一段可播放的捧腹大笑 SVG。两位角色的 v1.1 和 v1.2 原件仍在各自目录里，可与新版同时载入。
 
@@ -152,6 +177,8 @@ v1.2.1 重排了 5.4 秒的[捧腹大笑](https://github.com/ZYist/naiying/raw/d
 `actor` 按 ID 和版本选角，旧指令可按 `skin` 匹配。七项偏移依次是闭眼、抬臂、下蹲、前倾、头部、远臂和腹片转角。幕景编号为 `garden`、`temple`、`pond`、`study`、`pass`、`silk`。自定义素材需已载入当前工坊。
 
 ## 从源码构建
+
+[如何提交改动](CONTRIBUTING.md) · [各类资产的登记位置](ASSETS.md)。`npm run check:assets` 会验证清单、内嵌资产、版本与文档链接。`npm run release` 验证并生成本地发行文件，输出在 `dist/`。需要 Git、zip 和 unzip，命令不会推送或发布。
 
 使用下载包无需开发环境。修改源码后，`npm run build` 用 Node.js 生成独立的 `index.html`。修改展演时，编辑 [workshop/showcase.js](workshop/showcase.js) 中的节目单，运行以下命令重新生成首页动画并检查播放。
 
@@ -177,7 +204,7 @@ node tools/atlas.cjs
 bash tools/make.sh naiying garden
 bash tools/make.sh naihua garden
 bash tools/compare.sh garden
-node tools/showcase-video.cjs | ffmpeg -f image2pipe -framerate 30 -vcodec mjpeg -i - -pix_fmt yuv420p -c:v libx264 -crf 17 -movflags +faststart showcase.mp4
+node tools/showcase-video.cjs | ffmpeg -f image2pipe -framerate 30 -vcodec mjpeg -i - -pix_fmt yuv420p -c:v libx264 -crf 17 -movflags +faststart renders/showcase.mp4
 ```
 
 </details>

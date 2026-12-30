@@ -3,6 +3,7 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const path=require('node:path')
 process.chdir(path.resolve(__dirname,'..'))
+fs.mkdirSync('renders/showcase',{recursive:true})
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
  try{
@@ -37,7 +38,7 @@ process.chdir(path.resolve(__dirname,'..'))
    await p.locator('#chapters button').nth(2).click()
    await p.waitForTimeout(180)
    await p.click('#showToggle')
-   await p.screenshot({path:'/tmp/offline-'+width+'.jpg'})
+   await p.screenshot({path:'renders/showcase/offline-'+width+'.jpg'})
    assert(await p.evaluate(()=>{
     const svg=$('screening').firstElementChild
     return svg.animationsPaused()&&svg.getCurrentTime()>8&&
@@ -106,7 +107,7 @@ process.chdir(path.resolve(__dirname,'..'))
   assert(errors.worst<.01)
   for(const t of [0,1.35,6,10.5,12,14.7,16.9,21.8,24.7,25.4,29.8,32.4,34.9,37,39.7,42,45,48.7,52]){
     await p.evaluate(t=>document.querySelector('svg').setCurrentTime(t),t)
-    await p.screenshot({path:'/tmp/scene-'+t+'.jpg',quality:90})
+    await p.screenshot({path:'renders/showcase/scene-'+t+'.jpg',quality:90})
   }
   // Exercise the image embedding path used by readmes, not just inline SVG.
   await p.setContent('<style>body{margin:0}</style><img alt="show">')

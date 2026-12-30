@@ -53,7 +53,7 @@ const cues=[
   const films=[fs.readFileSync(path,'utf8').replaceAll('duel-','old-'),fs.readFileSync(dir+'naiying-sword.svg','utf8')]
   await p.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style>
    <header><div class="stamp">奶影<br>工坊</div><h1>奶影学剑</h1><span>新旧操签对照</span><i></i><div id="step"></div><div id="clock"></div></header>
-   <main>${films.map((film,i)=>`<section><div class="tag"><span class="title">${i?'九签版':'八签版'}</span><small>1.3.0-sword.${i+2}</small><div class="count"></div></div><div class="panel">${film}</div><div class="caption"></div></section>`).join('')}</main>
+   <main>${films.map((film,i)=>`<section><div class="tag"><span class="title">${i?'九签版':'八签版'}</span><small>${i?require('../package.json').version:'1.3.0-sword.2'}</small><div class="count"></div></div><div class="panel">${film}</div><div class="caption"></div></section>`).join('')}</main>
    <footer><b style="color:#ffbe39">主签</b><b style="color:#23dfcc">手签</b><b style="color:#ff6850">剑尾</b><b style="color:#b4a3ff">护手</b><b style="color:#ffab52">棍签</b><span id="legend"></span></footer>`)
   await p.evaluate(()=>{
    for(const [k,svg] of [...document.querySelectorAll('svg')].entries()){
